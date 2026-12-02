@@ -1,0 +1,17 @@
+page	shortest whole window	shortest page alone
+today	200	200
+plan	200	200
+profile	200	200
+legacy	200	200
+releases	200	200
+press	200	200
+coverage	200	200
+targets	200	200
+email	200	200
+calendar	200	501
+tasks	200	200
+team	200	200
+contacts	200	200
+approvals	200	200
+integrations	200	200
+roadmap	200	200
