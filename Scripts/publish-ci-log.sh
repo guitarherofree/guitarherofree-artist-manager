@@ -44,6 +44,13 @@ for attempt in 1 2 3 4; do
     fi
     cp "$report" "${name}.txt"
     git add "${name}.txt"
+    # Screenshots of every page, when the tests rendered them (CI sets SNAPSHOT_DIR=logs/snapshots).
+    if [ -n "${SNAPSHOT_SOURCE:-}" ] && ls "${SNAPSHOT_SOURCE}"/*.png >/dev/null 2>&1; then
+      git rm -rq --ignore-unmatch snapshots
+      mkdir -p snapshots
+      cp "${SNAPSHOT_SOURCE}"/*.png snapshots/
+      git add snapshots
+    fi
     git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
       commit -q -m "${name}: ${status} (${GITHUB_SHA:-})" || exit 0
     git push -q origin HEAD:ci-logs

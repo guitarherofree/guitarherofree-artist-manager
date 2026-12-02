@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "design/**"]
   pull_request:
   workflow_dispatch:
 
@@ -27,6 +27,9 @@ jobs:
           swift --version
 
       - name: Tests
+        env:
+          # The screenshot test renders every page with sample data for design review.
+          SNAPSHOT_DIR: ${{ github.workspace }}/logs/snapshots
         run: |
           set -o pipefail
           swift test 2>&1 | tee -a logs/tests.log
@@ -43,4 +46,5 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_SOURCE: logs/snapshots
         run: bash Scripts/publish-ci-log.sh ci "${{ job.status }}"
