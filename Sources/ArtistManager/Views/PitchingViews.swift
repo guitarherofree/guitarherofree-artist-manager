@@ -130,7 +130,7 @@ struct SpotifyPitchEditor: View {
                     Spacer()
                     Text("\(pitch.description.count) / \(EditorialPitch.maxDescription)")
                         .monospacedDigit()
-                        .foregroundStyle(pitch.description.count > EditorialPitch.maxDescription ? Color.red : Color.secondary)
+                        .foregroundStyle(pitch.description.count > EditorialPitch.maxDescription ? Theme.oxblood : Color.secondary)
                         .accessibilityLabel("\(pitch.description.count) of \(EditorialPitch.maxDescription) characters")
                 }
             } header: {
@@ -159,19 +159,19 @@ struct SpotifyPitchEditor: View {
             if let other = otherPending {
                 Label("Spotify takes one pitch at a time. “\(model.workspace.release(other.releaseID)?.title ?? other.subject)” is still pending until it's released.",
                       systemImage: "exclamationmark.triangle")
-                    .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    .font(.callout).foregroundStyle(Theme.brass).fixedSize(horizontal: false, vertical: true)
             }
             Divider()
             Text("Checks").font(.headline)
             if issues.isEmpty {
-                Label("Ready for your approval.", systemImage: "checkmark.circle").foregroundStyle(.green)
+                Label("Ready for your approval.", systemImage: "checkmark.circle").foregroundStyle(Theme.moss)
             }
             ForEach(issues) { issue in
                 Label {
                     Text(issue.message).font(.callout).fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: issue.level == .error ? "xmark.octagon" : "exclamationmark.triangle")
-                        .foregroundStyle(issue.level == .error ? Color.red : Color.orange)
+                        .foregroundStyle(issue.level == .error ? Theme.oxblood : Theme.brass)
                 }
                 .accessibilityLabel("\(issue.level == .error ? "Must fix" : "Warning"): \(issue.message)")
             }

@@ -161,16 +161,23 @@ struct TodayView: View {
             if items.isEmpty {
                 Text("Nothing in the next two weeks.").foregroundStyle(.secondary)
             }
-            ForEach(items.prefix(9)) { item in
+            let shown = Array(items.prefix(9))
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+                let firstOfDay = index == 0 || !Calendar.current.isDate(shown[index - 1].date, inSameDayAs: item.date)
                 HStack(alignment: .top, spacing: 12) {
-                    DateMark(date: item.date)
+                    if firstOfDay {
+                        DateMark(date: item.date)
+                    } else {
+                        Color.clear.frame(width: 36, height: 1)
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).lineLimit(2)
-                        Text(item.isAllDay ? item.subtitle : "\(item.date.formatted(date: .omitted, time: .shortened)), \(item.subtitle.lowercased())")
+                        Text(item.isAllDay ? item.subtitle : "\(item.date.formatted(date: .omitted, time: .shortened)), \(item.subtitle)")
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
+                .padding(.top, firstOfDay && index > 0 ? 6 : 0)
                 .accessibilityElement(children: .combine)
             }
             Button("Open Calendar") { model.selection = .calendar }.buttonStyle(.link)
@@ -205,7 +212,8 @@ struct ReleaseCountdown: View {
                         HStack(spacing: 6) {
                             Text("\(done) of \(tasks.count) steps done.").foregroundStyle(.secondary)
                             if let next {
-                                Text("Next: \(next.title)\(next.due.map { ", \($0.relativeDayText.lowercased())" } ?? "")")
+                                Text("Next: \(next.title)\(next.due.map { ", " + Self.dueText($0) } ?? "")")
+                                    .foregroundStyle(next.isOverdue() ? Theme.oxblood : Color.primary)
                                     .lineLimit(1)
                             }
                         }
@@ -228,6 +236,19 @@ struct ReleaseCountdown: View {
         .padding(.horizontal, 22)
         .padding(.vertical, 18)
         .surface()
+    }
+}
+
+extension ReleaseCountdown {
+    static func dueText(_ date: Date, now: Date = Date()) -> String {
+        let days = Date.daysBetween(now.startOfDay, date.startOfDay)
+        switch days {
+        case ..<0: return "overdue"
+        case 0: return "due today"
+        case 1: return "due tomorrow"
+        case 2...6: return "due " + date.formatted(.dateTime.weekday(.wide))
+        default: return "due " + date.formatted(.dateTime.month(.abbreviated).day())
+        }
     }
 }
 

@@ -296,7 +296,7 @@ struct OnboardingView: View {
             Text("Ready to build your plan").font(Theme.display(22))
             if profile.artistName.isBlank {
                 Label("Add your artist name on the Music & brand step to continue.", systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.brass)
             }
             Card("You") {
                 LabeledText(label: "Artist", value: profile.artistName)

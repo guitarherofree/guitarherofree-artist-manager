@@ -266,7 +266,7 @@ private struct ContactsAppImportSheet: View {
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Spacer()
         case .failed(let message):
-            Label("Couldn't read your contacts: \(message)", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+            Label("Couldn't read your contacts: \(message)", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass)
             Spacer()
         case .loaded:
             HStack {
@@ -321,22 +321,19 @@ private struct ContactListRow: View {
     var contact: Contact
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
+        HStack(alignment: .top, spacing: 10) {
+            Avatar(name: contact.displayName)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(contact.displayName).fontWeight(.medium)
-                if contact.isTeamMember {
-                    Image(systemName: "star.fill").imageScale(.small).foregroundStyle(.yellow)
-                        .accessibilityLabel("On your team")
+                Text([contact.role.label, contact.organization].filter { !$0.isBlank }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+                if let due = contact.nextFollowUp {
+                    Text("Follow up \(due.relativeDayText.lowercased())").font(.caption)
+                        .foregroundStyle(due.startOfDay <= Date().startOfDay ? Theme.brass : Color.secondary)
                 }
             }
-            Text([contact.role.label, contact.organization].filter { !$0.isBlank }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(.secondary)
-            if let due = contact.nextFollowUp {
-                Text("Follow up \(due.relativeDayText.lowercased())").font(.caption)
-                    .foregroundStyle(due.startOfDay <= Date().startOfDay ? Color.orange : Color.secondary)
-            }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
         .accessibilityElement(children: .combine)
     }
 }
@@ -401,7 +398,8 @@ private struct ContactDetail: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .center, spacing: 14) {
+            Avatar(name: contact.displayName, size: 52)
             VStack(alignment: .leading, spacing: 4) {
                 Text(contact.displayName).font(Theme.display(26))
                 HStack(spacing: 8) {
@@ -461,7 +459,7 @@ private struct ContactDetail: View {
         Card("Follow-up", symbol: "arrowshape.turn.up.right") {
             if let due = contact.nextFollowUp {
                 Text("\(due.relativeDayText): \(contact.followUpReason.isBlank ? "follow up" : contact.followUpReason)")
-                    .foregroundStyle(due.startOfDay <= Date().startOfDay ? Color.orange : Color.primary)
+                    .foregroundStyle(due.startOfDay <= Date().startOfDay ? Theme.brass : Color.primary)
             } else {
                 Text("No follow-up set.").foregroundStyle(.secondary)
             }
@@ -613,7 +611,7 @@ struct ContactEditor: View {
                 }
                 Section("Reach them") {
                     TextField("Email", text: $contact.email)
-                    if let emailProblem { Text(emailProblem).font(.caption).foregroundStyle(.orange) }
+                    if let emailProblem { Text(emailProblem).font(.caption).foregroundStyle(Theme.brass) }
                     TextField("Phone", text: $contact.phone)
                     TextField("Website", text: $contact.website)
                     TextField("Location", text: $contact.location)

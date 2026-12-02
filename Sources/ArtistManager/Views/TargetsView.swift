@@ -359,7 +359,7 @@ private struct TargetDetail: View {
                 }
             }
             if !fit.isEmpty {
-                Label(fit.joined(separator: " · "), systemImage: "hand.thumbsup").font(.callout).foregroundStyle(.green)
+                Label(fit.joined(separator: " · "), systemImage: "hand.thumbsup").font(.callout).foregroundStyle(Theme.moss)
             }
         }
     }
@@ -376,13 +376,13 @@ private struct TargetDetail: View {
             reason = "You pitched \(who)\(a.lastPitch.map { " on \($0.shortDate)" } ?? "")."
         }
         return HStack {
-            Image(systemName: "lightbulb").foregroundStyle(.orange).accessibilityHidden(true)
+            Image(systemName: "lightbulb").foregroundStyle(Theme.brass).accessibilityHidden(true)
             Text("\(reason) Mark as “\(next.label(for: target.kind))”?")
             Spacer()
             Button("Update Status") { model.setTargetStatus(target.id, to: next) }
         }
         .padding(10)
-        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .background(Theme.brass.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func actions(_ a: TargetActivity) -> some View {
@@ -585,12 +585,12 @@ struct TargetEditor: View {
                     }
                     if let problem = draft.problem {
                         Label("Couldn't read the site: \(problem) Fill in what you know.", systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.orange).font(.callout)
+                            .foregroundStyle(Theme.brass).font(.callout)
                     } else if !lookedUp.isEmpty {
-                        Label(lookUpSummary, systemImage: "checkmark.circle").foregroundStyle(.green).font(.callout)
+                        Label(lookUpSummary, systemImage: "checkmark.circle").foregroundStyle(Theme.moss).font(.callout)
                     }
                     if let duplicate {
-                        Label("Already on your list: \(duplicate.displayName)", systemImage: "doc.on.doc").foregroundStyle(.orange).font(.callout)
+                        Label("Already on your list: \(duplicate.displayName)", systemImage: "doc.on.doc").foregroundStyle(Theme.brass).font(.callout)
                     }
                 }
                 Section("Who they are") {

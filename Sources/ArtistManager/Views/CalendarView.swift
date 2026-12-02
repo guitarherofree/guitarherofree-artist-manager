@@ -308,7 +308,7 @@ private struct EventEditor: View {
                 if !conflicts.isEmpty {
                     Section("Heads up") {
                         ForEach(conflicts) { c in
-                            Label(c.title, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                            Label(c.title, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass)
                         }
                     }
                 }

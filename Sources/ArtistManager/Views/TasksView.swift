@@ -103,7 +103,7 @@ struct TaskRow: View {
                 toggle()
             } label: {
                 Image(systemName: task.isOpen ? "circle" : "checkmark.circle.fill")
-                    .foregroundStyle(task.isOpen ? Color.secondary : Color.green)
+                    .foregroundStyle(task.isOpen ? Color.secondary : Theme.moss)
                     .imageScale(.large)
             }
             .buttonStyle(.plain)
@@ -113,7 +113,7 @@ struct TaskRow: View {
                 HStack(spacing: 6) {
                     if let due = task.due {
                         Label(due.relativeDayText, systemImage: "calendar")
-                            .foregroundStyle(task.isOverdue() ? Color.red : Color.secondary)
+                            .foregroundStyle(task.isOverdue() ? Theme.oxblood : Color.secondary)
                     }
                     Label(task.area.label, systemImage: task.area.symbol).foregroundStyle(.secondary)
                     if let release = model.workspace.release(task.releaseID) {

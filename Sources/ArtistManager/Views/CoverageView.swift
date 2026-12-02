@@ -448,7 +448,7 @@ private struct CoverageDetail: View {
             VStack(alignment: .leading) {
                 Text(name)
                 if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary) }
-                if !model.persistence.mediaFileExists(file) { Text("File missing").font(.caption).foregroundStyle(.red) }
+                if !model.persistence.mediaFileExists(file) { Text("File missing").font(.caption).foregroundStyle(Theme.oxblood) }
             }
             Spacer()
             Button("Open") { model.openCoverageFile(file) }.controlSize(.small)
@@ -514,15 +514,15 @@ struct CoverageEditor: View {
                     }
                     if let problem = draft.problem {
                         Label("Couldn't read the page: \(problem) Fill in the details yourself, or open the link to check it.", systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.orange).font(.callout)
+                            .foregroundStyle(Theme.brass).font(.callout)
                     } else if lookingUp {
                         Text("Reading the page…").font(.callout).foregroundStyle(.secondary)
                     } else if draft.snapshot != nil || draft.document != nil {
                         Label("Filled in from the page. Check the details before saving.", systemImage: "checkmark.circle")
-                            .foregroundStyle(.green).font(.callout)
+                            .foregroundStyle(Theme.moss).font(.callout)
                     }
                     if let duplicate {
-                        Label("Already saved: \(duplicate.headline)", systemImage: "doc.on.doc").foregroundStyle(.orange).font(.callout)
+                        Label("Already saved: \(duplicate.headline)", systemImage: "doc.on.doc").foregroundStyle(Theme.brass).font(.callout)
                     }
                 }
                 Section("The piece") {
@@ -703,7 +703,7 @@ private struct AddCoverageLinksSheet: View {
                                     .font(.caption).foregroundStyle(.secondary)
                                 if let problem = draft.problem {
                                     Label("Couldn't read the page: \(problem)", systemImage: "exclamationmark.triangle")
-                                        .font(.caption).foregroundStyle(.orange)
+                                        .font(.caption).foregroundStyle(Theme.brass)
                                 }
                             }
                             Spacer()

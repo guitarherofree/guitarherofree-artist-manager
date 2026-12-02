@@ -19,7 +19,7 @@ struct IntegrationsView: View {
                     IntegrationCard(info: info)
                 }
             }
-            .padding(24)
+            .pageFrame(maxWidth: 1120)
         }
         .task { await refreshNotificationStatus() }
     }
@@ -148,8 +148,8 @@ struct RoadmapView: View {
                 ForEach(Roadmap.areas) { area in
                     Card(area.title, symbol: area.symbol) {
                         HStack(alignment: .top, spacing: 20) {
-                            column("Works today", area.availableNow, symbol: "checkmark.circle.fill", tint: .green)
-                            column("Planned", area.next, symbol: "circle.dashed", tint: .blue)
+                            column("Works today", area.availableNow, symbol: "checkmark.circle.fill", tint: Theme.moss)
+                            column("Planned", area.next, symbol: "circle.dashed", tint: Theme.indigo)
                             if !area.needsExternalService.isEmpty {
                                 column("Needs an outside service", area.needsExternalService, symbol: "link", tint: .secondary)
                                     .frame(maxWidth: 220)
@@ -158,7 +158,7 @@ struct RoadmapView: View {
                     }
                 }
             }
-            .padding(24)
+            .pageFrame(maxWidth: 1120)
         }
     }
 

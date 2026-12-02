@@ -79,7 +79,7 @@ private struct LegacyOverview: View {
                     ForEach(checks) { check in
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: check.done ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(check.done ? Color.green : Color.secondary)
+                                .foregroundStyle(check.done ? Theme.moss : Color.secondary)
                                 .accessibilityLabel(check.done ? "Done" : "Not done")
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(check.title).fontWeight(.medium)
@@ -121,7 +121,7 @@ private struct LegacyOverview: View {
                     Text("A summary for your executor or attorney: the people, documents and where they are, your releases with their codes and splits, where royalties are collected, your accounts and where each sign-in is kept, where your recordings are, and your wishes. It never includes passwords.")
                         .fixedSize(horizontal: false, vertical: true)
                     if hasChanges {
-                        Label("Save your changes first so the letter includes them.", systemImage: "info.circle").foregroundStyle(.orange).font(.callout)
+                        Label("Save your changes first so the letter includes them.", systemImage: "info.circle").foregroundStyle(Theme.brass).font(.callout)
                     }
                     HStack {
                         Button("Preview and Print…") { model.previewLegacyLetter() }
@@ -285,7 +285,7 @@ private struct LegacyAccountsForm: View {
                     TextField("Notes", text: $account.notes, axis: .vertical).lineLimit(1...4)
                     if LegacyAccounts.looksLikeSecret(account.accessKeptAt) || LegacyAccounts.looksLikeSecret(account.notes) {
                         Label("This looks like a password or code. Remove it and write where it's kept instead.", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red).font(.callout)
+                            .foregroundStyle(Theme.oxblood).font(.callout)
                     }
                     Button("Remove", role: .destructive) { plan.accounts.removeAll { $0.id == account.id } }
                         .controlSize(.small)
@@ -337,7 +337,7 @@ private struct LegacyArchiveForm: View {
                     TextField("Notes", text: $item.notes, prompt: Text("Format, folder names, who engineered it"), axis: .vertical)
                         .lineLimit(1...3)
                     if !item.location.isBlank && item.backupLocation.isBlank {
-                        Label("Only one copy written down.", systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.callout)
+                        Label("Only one copy written down.", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass).font(.callout)
                     }
                     Button("Remove", role: .destructive) { plan.archive.removeAll { $0.id == item.id } }
                         .controlSize(.small)

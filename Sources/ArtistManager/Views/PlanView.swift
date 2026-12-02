@@ -34,7 +34,7 @@ struct PlanView: View {
                 milestones
                 recommendations
             }
-            .padding(24)
+            .pageFrame(maxWidth: 1120)
         }
         .sheet(item: $editingGoal) { goal in
             GoalEditor(goal: goal).environmentObject(model)
@@ -91,7 +91,7 @@ struct PlanView: View {
             ForEach(items) { item in
                 HStack(spacing: 10) {
                     Image(systemName: item.isComplete ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(item.isComplete ? Color.green : Color.secondary)
+                        .foregroundStyle(item.isComplete ? Theme.moss : Color.secondary)
                         .accessibilityLabel(item.isComplete ? "Complete" : "Not complete")
                     Text(item.date?.shortDate ?? "No date").font(.callout.monospacedDigit()).frame(width: 110, alignment: .leading)
                         .foregroundStyle(.secondary)

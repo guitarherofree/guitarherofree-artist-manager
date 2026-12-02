@@ -69,7 +69,7 @@ private struct WaitingApprovals: View {
                         ApprovalCard(request: request)
                     }
                 }
-                .padding(24)
+                .pageFrame(maxWidth: 1120)
             }
             .confirmationDialog("Approve all \(pendingPitches.count) pitches and messages?", isPresented: $confirmAll) {
                 Button("Approve All") { model.approveAll(pendingPitches.map(\.id)) }
@@ -90,7 +90,7 @@ private struct ApprovalCard: View {
     var body: some View {
         Card {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: symbol).foregroundStyle(.orange)
+                Image(systemName: symbol).foregroundStyle(Theme.brass)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(request.title).font(.headline)
                     Text("\(request.kind.label) · asked by \(request.requestedBy.label) · \(request.createdAt.shortDateTime)")
@@ -129,7 +129,7 @@ private struct ApprovalCard: View {
                     .disabled(!canApprove)
             }
             if let problem = approvalProblem {
-                Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(Theme.brass)
             }
         }
         .accessibilityElement(children: .contain)

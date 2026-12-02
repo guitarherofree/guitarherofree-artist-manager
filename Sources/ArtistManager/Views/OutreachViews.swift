@@ -24,7 +24,7 @@ struct OutreachEditor: View {
                     ContactPicker(title: "To", selection: $item.contactID)
                     if let contact, contact.email.isBlank {
                         Label("\(contact.displayName) has no email address. Add one in Contacts before sending.", systemImage: "exclamationmark.triangle")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.caption).foregroundStyle(Theme.brass)
                     }
                     ReleasePicker(selection: $item.releaseID)
                 } header: {
@@ -147,7 +147,7 @@ struct OutreachRow: View {
                 if let due = item.followUpDue, item.status == .sent {
                     Label("Follow up \(due.relativeDayText.lowercased())", systemImage: "arrowshape.turn.up.right")
                         .font(.caption)
-                        .foregroundStyle(due.startOfDay <= Date().startOfDay ? Color.orange : Color.secondary)
+                        .foregroundStyle(due.startOfDay <= Date().startOfDay ? Theme.brass : Color.secondary)
                 }
                 if let rule = item.approvedByRule, item.status == .approved {
                     Text("Approved by rule: \(rule)").font(.caption).foregroundStyle(.secondary)

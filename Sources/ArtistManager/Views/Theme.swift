@@ -38,7 +38,7 @@ enum Theme {
 
     // MARK: Layout
 
-    static let pagePadding: CGFloat = 28
+    static let pagePadding: CGFloat = 24
     static let sectionSpacing: CGFloat = 18
     static let cardPadding: CGFloat = 18
     static let cardRadius: CGFloat = 12
@@ -119,5 +119,50 @@ struct ColumnHeader<Trailing: View>: View {
             Spacer()
             trailing()
         }
+    }
+}
+
+/// Initials in a soft disc, for people.
+struct Avatar: View {
+    var name: String
+    var size: CGFloat = 30
+
+    private var initials: String {
+        let words = name.split(whereSeparator: { $0.isWhitespace || $0 == "-" }).filter { $0.first?.isLetter == true }
+        let letters = words.count >= 2 ? [words.first!, words.last!].compactMap(\.first) : Array(words.first?.prefix(2) ?? "")
+        return String(letters).uppercased()
+    }
+
+    var body: some View {
+        Text(initials.isEmpty ? "?" : initials)
+            .font(.system(size: size * 0.38, weight: .semibold))
+            .foregroundStyle(Theme.indigo)
+            .frame(width: size, height: size)
+            .background(Theme.indigo.opacity(0.12), in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// A stand-in for cover art: the release's initial on a tile whose color is steady for each title.
+struct CoverMark: View {
+    var title: String
+    var size: CGFloat = 36
+
+    private var tint: Color {
+        // Fixed deep tones (not the lighter dark-mode variants) so the white initial stays legible.
+        let palette: [Color] = [0x2F4B7E, 0x4A6A3B, 0x8E6A22, 0x56627A, 0x8F322D].map { Color(light: $0, dark: $0) }
+        let sum = title.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7FFFFFFF }
+        return palette[sum % palette.count]
+    }
+
+    var body: some View {
+        Text(String(title.trimmingCharacters(in: .whitespaces).first ?? "♪").uppercased())
+            .font(Theme.display(size * 0.5, weight: .medium))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(
+                LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom),
+                in: RoundedRectangle(cornerRadius: size * 0.18, style: .continuous))
+            .accessibilityHidden(true)
     }
 }

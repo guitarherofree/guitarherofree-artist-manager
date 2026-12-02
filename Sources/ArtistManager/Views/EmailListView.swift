@@ -120,7 +120,7 @@ private struct EmailOverview: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(24)
+                .pageFrame(maxWidth: 1120)
             }
         }
     }
@@ -195,7 +195,7 @@ private struct EmailOverview: View {
                 }
                 .padding(.leading, 4)
             } label: {
-                Label("\(title): \(emails.count)", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                Label("\(title): \(emails.count)", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass)
             }
         }
     }
@@ -221,7 +221,7 @@ private struct EmailOverview: View {
                 }
                 .padding(.leading, 4)
             } label: {
-                Label("Likely typos: \(emails.count)", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                Label("Likely typos: \(emails.count)", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass)
             }
         }
     }
@@ -315,7 +315,7 @@ private struct SubscriberTable: View {
                         .width(min: 120, ideal: 150)
                     TableColumn("Source", value: \.signupSource)
                     TableColumn("Consent", value: \.consentSummary) { s in
-                        Text(s.consentSummary).foregroundStyle(s.consent == nil && s.status == .subscribed ? Color.orange : Color.primary)
+                        Text(s.consentSummary).foregroundStyle(s.consent == nil && s.status == .subscribed ? Theme.brass : Color.primary)
                     }
                     TableColumn("Tags", value: \.tagsText)
                     TableColumn("Added", value: \.createdAt) { s in Text(s.createdAt.shortDate) }
@@ -409,10 +409,10 @@ private struct SubscriberEditor: View {
                 Section("Subscriber") {
                     TextField("Email", text: $subscriber.email)
                     if !subscriber.email.isBlank && !EmailAddress.isValid(normalizedEmail) {
-                        Text("That doesn't look like an email address.").font(.caption).foregroundStyle(.red)
+                        Text("That doesn't look like an email address.").font(.caption).foregroundStyle(Theme.oxblood)
                     }
                     if duplicate {
-                        Text("This address is already on your list.").font(.caption).foregroundStyle(.red)
+                        Text("This address is already on your list.").font(.caption).foregroundStyle(Theme.oxblood)
                     }
                     TextField("First name", text: $subscriber.firstName)
                     TextField("Last name", text: $subscriber.lastName)
@@ -427,7 +427,7 @@ private struct SubscriberEditor: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Label("This address was \(stored?.status.label.lowercased() ?? "suppressed"). Only resubscribe someone who has asked to hear from you again.",
                                   systemImage: "exclamationmark.triangle")
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Theme.brass)
                             Toggle("They asked to be resubscribed", isOn: $resubscribeConfirmed)
                             Text("Record how they asked in the consent evidence below.").font(.caption).foregroundStyle(.secondary)
                         }
@@ -555,11 +555,11 @@ private struct SubscriberImportSheet: View {
                     if !hasStatusColumn && p.totalRows > 0 {
                         Label("No status column found, so every row is treated as “\(options.defaultStatus.label)”. If this is your provider's unsubscribed or cleaned export, change the status above.",
                               systemImage: "info.circle")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Theme.brass)
                     }
                     if p.missingConsent > 0 {
                         Label("\(p.missingConsent) new subscribed addresses have no consent date or evidence. Add evidence above if you have it.",
-                              systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                              systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass)
                     }
                     if !p.newlySuppressed.isEmpty {
                         listGroup("\(p.newlySuppressed.count) will be marked unsubscribed, bounced or complained", p.newlySuppressed)
@@ -864,7 +864,7 @@ private struct CampaignRow: View {
                 if campaign.status == .approved || campaign.status == .exported, campaign.approvedRecipientCount > 0,
                    campaign.approvedRecipientCount != recipients {
                     Label("\(recipients) recipients now match; you approved it for \(campaign.approvedRecipientCount).", systemImage: "info.circle")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(Theme.brass)
                 }
             }
             Spacer()
@@ -990,7 +990,7 @@ private struct CampaignEditor: View {
                             Text(check.message).font(.callout).fixedSize(horizontal: false, vertical: true)
                         } icon: {
                             Image(systemName: check.level == .error ? "xmark.octagon" : (check.level == .warning ? "exclamationmark.triangle" : "checkmark.circle"))
-                                .foregroundStyle(check.level == .error ? Color.red : (check.level == .warning ? Color.orange : Color.green))
+                                .foregroundStyle(check.level == .error ? Theme.oxblood : (check.level == .warning ? Theme.brass : Theme.moss))
                         }
                         .accessibilityLabel("\(check.level == .error ? "Must fix" : (check.level == .warning ? "Warning" : "OK")): \(check.message)")
                     }

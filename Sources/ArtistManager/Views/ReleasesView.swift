@@ -28,13 +28,18 @@ struct ReleasesView: View {
                 .padding()
                 List(selection: $selectedID) {
                     ForEach(releases) { release in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(release.title.isBlank ? "Untitled release" : release.title).fontWeight(.medium)
-                            Text([release.type.label, release.releaseDate?.shortDate ?? "No date", release.stage.label].joined(separator: " · "))
-                                .font(.caption).foregroundStyle(.secondary)
+                        HStack(spacing: 10) {
+                            CoverMark(title: release.title)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(release.title.isBlank ? "Untitled release" : release.title).fontWeight(.medium)
+                                Text([release.type.label, release.releaseDate?.shortDate ?? "No date"].joined(separator: ", "))
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Text(release.stage.label).font(.caption).foregroundStyle(release.stage == .released ? Theme.moss : Theme.indigo)
+                            }
                         }
                         .tag(release.id)
-                        .padding(.vertical, 2)
+                        .padding(.vertical, 3)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -265,7 +270,7 @@ private struct SplitsEditor: View {
                 Spacer()
                 let total = track.splitTotal
                 Text("Total: \(total.formatted(.number.precision(.fractionLength(0...2))))%")
-                    .foregroundStyle(abs(total - 100) < 0.01 || track.writers.isEmpty ? Color.secondary : Color.orange)
+                    .foregroundStyle(abs(total - 100) < 0.01 || track.writers.isEmpty ? Color.secondary : Theme.brass)
                     .accessibilityLabel("Splits total \(Int(total)) percent")
             }
             ForEach($track.writers) { $split in
@@ -302,14 +307,14 @@ private struct MetadataCheckView: View {
                 Text("Checks what distributors and collection societies need. Save first to check your latest edits — this reflects what's on screen.")
                     .foregroundStyle(.secondary)
                 if issues.isEmpty {
-                    Label("No problems found.", systemImage: "checkmark.seal").foregroundStyle(.green)
+                    Label("No problems found.", systemImage: "checkmark.seal").foregroundStyle(Theme.moss)
                 }
                 ForEach(issues) { issue in
                     Label {
                         Text(issue.message)
                     } icon: {
                         Image(systemName: issue.severity == .blocking ? "xmark.octagon" : "exclamationmark.triangle")
-                            .foregroundStyle(issue.severity == .blocking ? Color.red : Color.orange)
+                            .foregroundStyle(issue.severity == .blocking ? Theme.oxblood : Theme.brass)
                     }
                     .accessibilityLabel("\(issue.severity == .blocking ? "Must fix" : "Warning"): \(issue.message)")
                 }
@@ -460,7 +465,7 @@ private struct ReleaseBudgetView: View {
                     LabeledContent("Remaining", value: Money.format(summary.remaining, currency: currency))
                 }
                 if summary.isOver {
-                    Label("Planned costs are over this release's budget.", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    Label("Planned costs are over this release's budget.", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.brass)
                 }
                 Text("Spending is never committed for you. Lines you want to pay for go to Approvals first; mark them paid once you've paid.")
                     .font(.caption).foregroundStyle(.secondary)

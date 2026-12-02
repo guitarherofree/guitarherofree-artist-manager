@@ -46,7 +46,7 @@ struct PressView: View {
                             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         OutreachListView(kinds: Set(OutreachKind.allCases.filter(\.isEmail)))
                     }
-                    .padding(24)
+                    .pageFrame(maxWidth: 1120)
                 }
             case .playlists: PlaylistsPane()
             }
@@ -485,7 +485,7 @@ private struct PlaylistsPane: View {
                     }
                 }
             }
-            .padding(24)
+            .pageFrame(maxWidth: 1120)
         }
         .sheet(item: $editingPitch) { item in
             SpotifyPitchEditor(item: item).environmentObject(model)
