@@ -222,10 +222,17 @@ struct SectionPicker<Value: Hashable & Identifiable>: View {
     var label: (Value) -> String
 
     var body: some View {
+        // Tabs when they fit; a pop-up menu when the window is too narrow for every tab.
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+            picker.pickerStyle(.menu).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var picker: some View {
         Picker("Section", selection: $selection) {
             ForEach(options) { option in Text(label(option)).tag(option) }
         }
-        .pickerStyle(.segmented)
         .labelsHidden()
     }
 }

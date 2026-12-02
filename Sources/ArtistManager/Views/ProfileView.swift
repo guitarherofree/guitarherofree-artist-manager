@@ -35,12 +35,8 @@ struct ProfileView: View {
                 }
             }
             .padding([.horizontal, .top], 24)
-            Picker("Section", selection: $section) {
-                ForEach(ProfilePage.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal, 24)
+            SectionPicker(options: ProfilePage.allCases, selection: $section, label: \.label)
+                .padding(.horizontal, 24)
             .padding(.bottom, 8)
             Group {
                 switch section {

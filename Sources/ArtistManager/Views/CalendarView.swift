@@ -45,14 +45,14 @@ struct CalendarView: View {
                     monthHeader
                     MonthGrid(month: month, selectedDay: $selectedDay, items: monthItems)
                 }
-                .frame(minWidth: 460)
+                .frame(minWidth: 400)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         dayAgenda
                         conflictsCard
                     }
                 }
-                .frame(width: 320)
+                .frame(width: 280)
             }
             .padding(24)
         }
@@ -242,7 +242,7 @@ private struct DayCell: View {
                 Spacer(minLength: 0)
             }
             .padding(5)
-            .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
             .background(isSelected ? Color.accentColor.opacity(0.14) : Color(nsColor: .controlBackgroundColor),
                         in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isSelected ? Color.accentColor : Color(nsColor: .separatorColor)))

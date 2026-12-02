@@ -132,12 +132,8 @@ struct ReleaseDetail: View {
                 .accessibilityLabel("More actions")
             }
             .padding()
-            Picker("Section", selection: $tab) {
-                ForEach(DetailTab.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal)
+            SectionPicker(options: DetailTab.allCases, selection: $tab, label: \.label)
+                .padding(.horizontal)
             Group {
                 switch tab {
                 case .overview: ReleaseOverviewForm(release: $release)
