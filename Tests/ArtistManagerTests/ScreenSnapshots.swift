@@ -25,14 +25,31 @@ final class ScreenSnapshots: XCTestCase {
         let updates = UpdateController()
 
         let dark: Set<SidebarItem> = [.today, .releases, .coverage, .targets]
+        var layout: [String] = ["page\tshortest whole window\tshortest page alone"]
         for item in SidebarItem.allCases {
             model.banner = nil
             model.selection = item
             try render(model: model, updates: updates, name: item.rawValue, appearance: .aqua, to: out)
+            layout.append(measure(item, model: model, updates: updates))
             if dark.contains(item) {
                 try render(model: model, updates: updates, name: item.rawValue + "-dark", appearance: .darkAqua, to: out)
             }
         }
+        try layout.joined(separator: "\n").write(to: out.appendingPathComponent("layout.txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// How short each page can get. A page that can't shrink forces the window taller than small screens allow.
+    private func measure(_ item: SidebarItem, model: AppModel, updates: UpdateController) -> String {
+        let whole = NSHostingController(rootView: RootView()
+            .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner() }
+            .environmentObject(model)
+            .environment(updates))
+        let page = NSHostingController(rootView: RootView.page(item)
+            .environmentObject(model)
+            .environment(updates))
+        let w = whole.sizeThatFits(in: CGSize(width: 1360, height: 200))
+        let p = page.sizeThatFits(in: CGSize(width: 1120, height: 200))
+        return "\(item.rawValue)\t\(Int(w.height))\t\(Int(p.height))"
     }
 
     private func render(model: AppModel, updates: UpdateController, name: String, appearance: NSAppearance.Name, to dir: URL) throws {

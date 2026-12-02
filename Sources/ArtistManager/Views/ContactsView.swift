@@ -75,6 +75,7 @@ struct ContactsView: View {
                     HStack {
                         Text(isTeam ? "Team" : "Contacts").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
                         Spacer()
+                        moreMenu
                         Button {
                             editing = newPerson()
                         } label: {
@@ -83,15 +84,6 @@ struct ContactsView: View {
                         .help(isTeam ? "Add a team member" : "New contact")
                         .accessibilityLabel(isTeam ? "Add a team member" : "New contact")
                     }
-                    HStack {
-                        if !isTeam { importMenu }
-                        Button("Export CSV…") {
-                            model.exportText(ContactCSV.export(people), suggestedName: isTeam ? "Team.csv" : "Contacts.csv",
-                                             types: [.commaSeparatedText], logTitle: isTeam ? "Exported team" : "Exported contacts")
-                        }
-                        .disabled(people.isEmpty)
-                    }
-                    .controlSize(.small)
                     TextField("Search", text: $search).textFieldStyle(.roundedBorder)
                     Picker("Show", selection: $scope) {
                         ForEach(Scope.options(for: audience)) { Text($0.label).tag($0) }
@@ -169,15 +161,28 @@ struct ContactsView: View {
 }
 
 extension ContactsView {
-    fileprivate var importMenu: some View {
+    /// Import and export, kept out of the way next to the add button.
+    fileprivate var moreMenu: some View {
         Menu {
-            Button("From the Contacts App…") { importing = .contactsApp }
-            Button("From a vCard File (.vcf)…") { importing = .vCard }
-            Button("From a CSV File…") { importing = .csv }
+            if !isTeam {
+                Button("Import from the Contacts App…") { importing = .contactsApp }
+                Button("Import a vCard File (.vcf)…") { importing = .vCard }
+                Button("Import a CSV File…") { importing = .csv }
+                Divider()
+            }
+            Button("Export as CSV…") {
+                model.exportText(ContactCSV.export(people), suggestedName: isTeam ? "Team.csv" : "Contacts.csv",
+                                 types: [.commaSeparatedText], logTitle: isTeam ? "Exported team" : "Exported contacts")
+            }
+            .disabled(people.isEmpty)
         } label: {
-            Label("Import", systemImage: "square.and.arrow.down")
+            Image(systemName: "ellipsis.circle")
         }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
+        .help(isTeam ? "Export the team" : "Import and export contacts")
+        .accessibilityLabel(isTeam ? "Export the team" : "Import and export contacts")
     }
 }
 

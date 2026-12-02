@@ -95,7 +95,7 @@ struct PlanView: View {
                         .accessibilityLabel(item.isComplete ? "Complete" : "Not complete")
                     Text(item.date?.shortDate ?? "No date").font(.callout.monospacedDigit()).frame(width: 110, alignment: .leading)
                         .foregroundStyle(.secondary)
-                    Text(item.title).strikethrough(item.isComplete)
+                    Text(item.title).foregroundStyle(item.isComplete ? .secondary : .primary)
                     Spacer()
                     Text(item.area.label).font(.caption).foregroundStyle(.secondary)
                 }

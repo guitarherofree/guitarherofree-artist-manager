@@ -55,6 +55,7 @@ for attempt in 1 2 3 4; do
       git rm -rq --ignore-unmatch snapshots
       mkdir -p snapshots
       cp "$snapshots"/*.png snapshots/
+      cp "$snapshots"/*.txt snapshots/ 2>/dev/null || true
       git add snapshots
     fi
     git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \

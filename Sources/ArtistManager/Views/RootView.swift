@@ -63,8 +63,10 @@ struct RootView: View {
             .accessibilityLabel(badge > 0 ? "\(item.title), \(badge) waiting" : item.title)
     }
 
-    @ViewBuilder private var detail: some View {
-        switch model.selection ?? .today {
+    private var detail: some View { Self.page(model.selection ?? .today) }
+
+    @ViewBuilder static func page(_ item: SidebarItem) -> some View {
+        switch item {
         case .today: TodayView()
         case .plan: PlanView()
         case .profile: ProfileView()
