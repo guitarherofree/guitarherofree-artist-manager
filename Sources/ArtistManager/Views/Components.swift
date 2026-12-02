@@ -12,24 +12,24 @@ struct StatusBadge: View {
     var color: Color {
         switch tone {
         case .neutral: return .secondary
-        case .info: return .blue
-        case .success: return .green
-        case .warning: return .orange
-        case .critical: return .red
-        case .draft: return .purple
+        case .info: return Theme.indigo
+        case .success: return Theme.moss
+        case .warning: return Theme.brass
+        case .critical: return Theme.oxblood
+        case .draft: return Theme.slate
         }
     }
 
     var body: some View {
         HStack(spacing: 4) {
-            if let symbol { Image(systemName: symbol).imageScale(.small) }
+            if let symbol { Image(systemName: symbol).font(.system(size: 9, weight: .semibold)) }
             Text(text).lineLimit(1)
         }
-        .font(.caption.weight(.medium))
-        .padding(.horizontal, 7)
+        .font(.system(size: 11, weight: .medium))
+        .padding(.horizontal, 8)
         .padding(.vertical, 3)
         .foregroundStyle(color)
-        .background(color.opacity(0.12), in: Capsule())
+        .background(color.opacity(tone == .neutral ? 0.10 : 0.12), in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(text)")
     }
@@ -126,17 +126,20 @@ struct PageHeader<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.largeTitle.weight(.semibold)).accessibilityAddTraits(.isHeader)
+        HStack(alignment: .bottom, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).font(Theme.pageTitle).accessibilityAddTraits(.isHeader)
                 if !subtitle.isEmpty {
-                    Text(subtitle).foregroundStyle(.secondary)
+                    Text(subtitle)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: 620, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer()
+            Spacer(minLength: 0)
             trailing()
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, 10)
     }
 }
 
@@ -158,21 +161,26 @@ struct Card<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if let title {
-                Label {
-                    Text(title).font(.headline)
-                } icon: {
-                    if let symbol { Image(systemName: symbol) }
+                HStack(spacing: 7) {
+                    if let symbol {
+                        Image(systemName: symbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Theme.indigo)
+                            .frame(width: 16)
+                            .accessibilityHidden(true)
+                    }
+                    Text(title).font(Theme.cardTitle)
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
             }
             content()
         }
-        .padding(16)
+        .padding(Theme.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor)))
+        .surface()
     }
 }
 
@@ -212,10 +220,10 @@ struct BannerView: View {
 
     var tint: Color {
         switch banner.style {
-        case .info: return .blue
-        case .success: return .green
-        case .warning: return .orange
-        case .error: return .red
+        case .info: return Theme.indigo
+        case .success: return Theme.moss
+        case .warning: return Theme.brass
+        case .error: return Theme.oxblood
         }
     }
 
@@ -234,10 +242,12 @@ struct BannerView: View {
             .buttonStyle(.borderless)
             .accessibilityLabel("Dismiss message")
         }
-        .padding(10)
-        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
-        .padding(.horizontal)
-        .padding(.top, 8)
+        .padding(.vertical, 9)
+        .padding(.horizontal, 12)
+        .background(tint.opacity(0.09), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous).strokeBorder(tint.opacity(0.22)))
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
         .accessibilityElement(children: .contain)
     }
 }
@@ -288,9 +298,11 @@ struct LabeledText: View {
     var value: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(label).foregroundStyle(.secondary).frame(width: 140, alignment: .leading)
-            Text(value.isBlank ? "—" : value).textSelection(.enabled)
+            Text(value.isBlank ? "—" : value)
+                .foregroundStyle(value.isBlank ? .tertiary : .primary)
+                .textSelection(.enabled)
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)

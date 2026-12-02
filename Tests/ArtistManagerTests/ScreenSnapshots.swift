@@ -41,6 +41,7 @@ final class ScreenSnapshots: XCTestCase {
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner() }
             .environmentObject(model)
             .environment(updates)
+            .tint(Theme.indigo)
             .frame(width: size.width, height: size.height)
         let host = NSHostingView(rootView: view)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),

@@ -73,7 +73,7 @@ struct ContactsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(isTeam ? "Team" : "Contacts").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        Text(isTeam ? "Team" : "Contacts").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
                         Spacer()
                         Button {
                             editing = newPerson()
@@ -105,7 +105,7 @@ struct ContactsView: View {
                     }
                 }
             }
-            .frame(width: 280)
+            .listColumn(width: 300)
             Divider()
             if let id = selectedID, let contact = people.first(where: { $0.id == id }) {
                 ContactDetail(contact: contact, onEdit: { editing = contact })
@@ -211,7 +211,7 @@ private struct ContactsAppImportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import from the Contacts app").font(.title2.weight(.semibold))
+            Text("Import from the Contacts app").font(Theme.display(22))
             Text("Pick the people to bring in. Manager only reads Contacts — it never changes anything there — and existing contacts here are only filled in, never overwritten.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             content
@@ -403,7 +403,7 @@ private struct ContactDetail: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(contact.displayName).font(.largeTitle.weight(.semibold))
+                Text(contact.displayName).font(Theme.display(26))
                 HStack(spacing: 8) {
                     Text([contact.role.label, contact.organization].filter { !$0.isBlank }.joined(separator: " · "))
                         .foregroundStyle(.secondary)

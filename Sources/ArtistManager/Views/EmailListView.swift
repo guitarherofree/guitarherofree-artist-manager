@@ -498,7 +498,7 @@ private struct SubscriberImportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import subscribers").font(.title2.weight(.semibold))
+            Text("Import subscribers").font(Theme.display(22))
             Text("Choose a CSV from your email provider or a signup sheet. Status, consent and signup-date columns are read when present. Anyone unsubscribed, bounced or marked as spam here stays that way — an import can't re-subscribe them.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {

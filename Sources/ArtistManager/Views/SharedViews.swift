@@ -36,7 +36,7 @@ struct TextDocumentSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.title2.weight(.semibold))
+            Text(title).font(Theme.display(22))
             if !note.isEmpty {
                 Text(note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -132,7 +132,7 @@ struct ContactImportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(title).font(.title2.weight(.semibold))
+            Text(title).font(Theme.display(22))
             Text(vCard
                  ? "Choose a vCard (.vcf) file. In Contacts, select people and choose File › Export › Export vCard. Google Contacts and Outlook export vCards too. Existing contacts are only filled in, never overwritten."
                  : "Choose a CSV from a spreadsheet, a PR database or a curator list. Columns like Name, Email, Company/Outlet/Playlist, Role, Phone and Tags are recognized. Existing contacts are only filled in, never overwritten.")

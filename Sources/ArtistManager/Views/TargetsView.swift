@@ -101,7 +101,7 @@ struct TargetsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Targets").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        Text("Targets").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
                         Spacer()
                         addMenu
                     }
@@ -159,7 +159,7 @@ struct TargetsView: View {
                     }
                 }
             }
-            .frame(width: 330)
+            .listColumn(width: 330)
             Divider()
             detail
         }
@@ -346,7 +346,7 @@ private struct TargetDetail: View {
     private func header(fit: [String]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(target.kind.label, systemImage: target.kind.symbol).font(.callout).foregroundStyle(.secondary)
-            Text(target.displayName).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
+            Text(target.displayName).font(Theme.display(26)).accessibilityAddTraits(.isHeader)
             let line = [target.location, target.genres.commaJoined].filter { !$0.isBlank }
             if !line.isEmpty { Text(line.joined(separator: " · ")).foregroundStyle(.secondary) }
             HStack(spacing: 6) {
@@ -386,23 +386,19 @@ private struct TargetDetail: View {
     }
 
     private func actions(_ a: TargetActivity) -> some View {
-        HStack {
-            Button("Edit…", action: onEdit).keyboardShortcut("e", modifiers: .command)
-            if let url = webURL(target.website) {
-                Button { NSWorkspace.shared.open(url) } label: { Label("Website", systemImage: "safari") }
-            }
-            if let url = webURL(target.submissionURL) {
-                Button { NSWorkspace.shared.open(url) } label: { Label("Submission Page", systemImage: "arrow.up.right.square") }
-            }
+        HStack(spacing: 8) {
             if a.reachable.count > 1 {
                 Button { pitchingSeveral = true } label: { Label("Pitch Everyone Here…", systemImage: "person.3.sequence") }
+                    .buttonStyle(.borderedProminent)
                     .help("Draft a personal note to each person here. Each needs your approval.")
             } else if let person = a.reachable.first {
                 Button { pitching = OutreachEditor.newDraft(kind: target.kind.pitchKind, contactID: person.id, workspace: model.workspace) } label: {
                     Label("Draft a Pitch…", systemImage: "square.and.pencil")
                 }
+                .buttonStyle(.borderedProminent)
                 .help("Draft a \(target.kind.pitchKind.label.lowercased()) to \(person.displayName). It needs your approval before it goes out.")
             }
+            Button("Edit…", action: onEdit).keyboardShortcut("e", modifiers: .command)
             Menu {
                 Button("Look Again in a Week") { model.markTargetChecked(target.id, lookAgainInDays: 7) }
                 Button("Look Again in a Month") { model.markTargetChecked(target.id, lookAgainInDays: 30) }
@@ -415,6 +411,15 @@ private struct TargetDetail: View {
             }
             .fixedSize()
             .help("Record that you looked today, and when to look again")
+            if webURL(target.website) != nil || webURL(target.submissionURL) != nil {
+                Menu {
+                    if let url = webURL(target.website) { Button("Open Website") { NSWorkspace.shared.open(url) } }
+                    if let url = webURL(target.submissionURL) { Button("Open Submission Page") { NSWorkspace.shared.open(url) } }
+                } label: {
+                    Label("Open", systemImage: "safari")
+                }
+                .fixedSize()
+            }
         }
     }
 
@@ -734,7 +739,7 @@ private struct TargetSuggestionsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Add from your contacts and coverage").font(.title2.weight(.semibold))
+            Text("Add from your contacts and coverage").font(Theme.display(22))
             Text("Outlets, labels and others you already have contacts at or coverage from, that aren't on your Targets list yet. Ones that have covered you start as “Covered you”.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if suggestions.isEmpty {
@@ -803,7 +808,7 @@ private struct TargetImportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import targets").font(.title2.weight(.semibold))
+            Text("Import targets").font(Theme.display(22))
             Text("\(fileName): \(preview.totalRows) row\(preview.totalRows == 1 ? "" : "s"). Columns Manager understands include name, type, status, priority, website, submission_url, submission_email, accepts_submissions, genres, location, similar_artists, guidelines, notes, tags and next_check.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 16) {

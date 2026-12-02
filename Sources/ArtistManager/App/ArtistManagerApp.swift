@@ -23,6 +23,7 @@ struct ArtistManagerApp: App {
                 .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner() }
                 .environmentObject(model)
                 .environment(updates)
+                .tint(Theme.indigo)
                 .frame(minWidth: 980, minHeight: 640)
                 .task {
                     Notifier.shared.requestAuthorizationIfNeeded()
@@ -56,6 +57,7 @@ struct ArtistManagerApp: App {
         Window("Software Update", id: "updates") {
             UpdateWindowView()
                 .environment(updates)
+                .tint(Theme.indigo)
         }
         .windowResizability(.contentSize)
 
@@ -63,6 +65,7 @@ struct ArtistManagerApp: App {
             SettingsView()
                 .environmentObject(model)
                 .environment(updates)
+                .tint(Theme.indigo)
         }
     }
 }

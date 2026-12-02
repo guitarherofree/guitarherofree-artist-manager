@@ -118,7 +118,7 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Your career, organized").font(.largeTitle.weight(.semibold))
+            Text("Your career, organized").font(Theme.display(34))
             Text("Manager keeps your plan, releases, press kit, email list, calendar and contacts in one place, and does the routine work you allow.")
                 .font(.title3)
             VStack(alignment: .leading, spacing: 10) {
@@ -177,7 +177,7 @@ struct OnboardingView: View {
 
     private var goalsStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("What do you want the next 12 months to deliver?").font(.title2.weight(.semibold))
+            Text("What do you want the next 12 months to deliver?").font(Theme.display(22))
             Text("One to three measurable goals work best. The plan ranks recommendations against them.").foregroundStyle(.secondary)
             ForEach($goals) { $goal in
                 GroupBox {
@@ -208,7 +208,7 @@ struct OnboardingView: View {
 
     private var teamStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Who's on your team?").font(.title2.weight(.semibold))
+            Text("Who's on your team?").font(Theme.display(22))
             Text("Anyone you work with regularly: booking agent, attorney, accountant, publicist, producer, distributor rep. Leave it empty if it's just you for now.")
                 .foregroundStyle(.secondary)
             ForEach($team) { $member in
@@ -284,7 +284,7 @@ struct OnboardingView: View {
 
     private var approvalsStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("What ca Manager do without asking?").font(.title2.weight(.semibold))
+            Text("What can Manager do without asking?").font(Theme.display(22))
             Text("Routine work only. Anything that goes out, gets published, accepts an offer, spends money or commits you always needs your approval.")
                 .foregroundStyle(.secondary)
             PermissionsEditor(policy: $permissions)
@@ -293,7 +293,7 @@ struct OnboardingView: View {
 
     private var review: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Ready to build your plan").font(.title2.weight(.semibold))
+            Text("Ready to build your plan").font(Theme.display(22))
             if profile.artistName.isBlank {
                 Label("Add your artist name on the Music & brand step to continue.", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)

@@ -72,7 +72,7 @@ struct CalendarView: View {
 
     private var monthHeader: some View {
         HStack {
-            Text(month.formatted(.dateTime.month(.wide).year())).font(.title2.weight(.semibold))
+            Text(month.formatted(.dateTime.month(.wide).year())).font(Theme.display(22))
             Spacer()
             Button {
                 month = month.addingMonths(-1)

@@ -15,7 +15,7 @@ struct ReleasesView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("Releases").font(.title2.weight(.semibold))
+                    Text("Releases").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button {
                         addRelease()
@@ -38,7 +38,7 @@ struct ReleasesView: View {
                     }
                 }
             }
-            .frame(width: 260)
+            .listColumn(width: 290)
             Divider()
             if let id = selectedID, let release = model.workspace.releases.first(where: { $0.id == id }) {
                 ReleaseDetail(release: release)
@@ -106,7 +106,7 @@ struct ReleaseDetail: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(release.title.isBlank ? "Untitled release" : release.title).font(.title.weight(.semibold))
+                    Text(release.title.isBlank ? "Untitled release" : release.title).font(Theme.display(26))
                     Text("\(release.type.label) · \(release.releaseDate?.formatted(date: .long, time: .omitted) ?? "No date") · \(release.stage.label)")
                         .foregroundStyle(.secondary)
                 }

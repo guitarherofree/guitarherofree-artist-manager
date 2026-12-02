@@ -8,29 +8,36 @@ struct RootView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $model.selection) {
-                Section("Manage") {
+                Section {
                     row(.today)
                     row(.plan)
-                    row(.profile)
-                    row(.legacy)
                 }
-                Section("Work") {
+                Section("Music") {
                     row(.releases)
+                    row(.calendar)
+                    row(.tasks)
+                }
+                Section("Promotion") {
                     row(.press)
                     row(.coverage)
                     row(.targets, badge: model.targetsDueCount)
                     row(.email)
-                    row(.calendar)
-                    row(.tasks)
+                }
+                Section("People") {
                     row(.team)
                     row(.contacts)
                 }
-                Section("Control") {
+                Section("You") {
+                    row(.profile)
+                    row(.legacy)
+                }
+                Section("Manager") {
                     row(.approvals, badge: model.pendingApprovalCount)
                     row(.integrations)
                     row(.roadmap)
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { identity }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 280)
             .safeAreaInset(edge: .bottom) { updateFooter }
         } detail: {
@@ -75,6 +82,30 @@ struct RootView: View {
         case .integrations: IntegrationsView()
         case .roadmap: RoadmapView()
         }
+    }
+
+    /// Whose career this is, at the top of the sidebar.
+    private var identity: some View {
+        HStack(spacing: 10) {
+            Image(nsImage: NSApplication.shared.applicationIconImage)
+                .resizable()
+                .frame(width: 26, height: 26)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(model.workspace.profile.artistName.isBlank ? "Manager" : model.workspace.profile.artistName)
+                    .font(Theme.display(15))
+                    .lineLimit(1)
+                Text(model.workspace.profile.genres.first ?? "Your career, in one place")
+                    .font(Theme.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+        .accessibilityElement(children: .combine)
     }
 
     private var updateFooter: some View {

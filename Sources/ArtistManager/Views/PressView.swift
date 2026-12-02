@@ -570,7 +570,7 @@ private struct StatementPrepSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Prepare a public statement").font(.title2.weight(.semibold))
+            Text("Prepare a public statement").font(Theme.display(22))
             Text("A framework for responding to a public relations issue. Nothing is published from Manager.")
                 .foregroundStyle(.secondary)
             HStack {

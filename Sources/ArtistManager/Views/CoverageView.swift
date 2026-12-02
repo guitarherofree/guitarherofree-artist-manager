@@ -70,7 +70,7 @@ struct CoverageView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Coverage").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        Text("Coverage").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
                         Spacer()
                         addMenu
                     }
@@ -121,7 +121,7 @@ struct CoverageView: View {
                     }
                 }
             }
-            .frame(width: 330)
+            .listColumn(width: 330)
             Divider()
             detail
         }
@@ -336,7 +336,7 @@ private struct CoverageDetail: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(coverage.kind.label, systemImage: coverage.kind.symbol).font(.callout).foregroundStyle(.secondary)
-            Text(coverage.outlet.isBlank ? "Unknown outlet" : coverage.outlet).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
+            Text(coverage.outlet.isBlank ? "Unknown outlet" : coverage.outlet).font(Theme.display(26)).accessibilityAddTraits(.isHeader)
             if !coverage.title.isBlank { Text(coverage.title).font(.title3).textSelection(.enabled) }
             let byline = [coverage.author.isBlank ? "" : "By \(coverage.author)", coverage.date?.shortDate ?? "",
                           coverage.rating.isBlank ? "" : "Score: \(coverage.rating)"].filter { !$0.isBlank }
@@ -363,28 +363,34 @@ private struct CoverageDetail: View {
     }
 
     private var actions: some View {
-        HStack {
-            Button("Edit…", action: onEdit).keyboardShortcut("e", modifiers: .command)
+        HStack(spacing: 8) {
             if let url = webURL(coverage.url) {
                 Button { NSWorkspace.shared.open(url) } label: { Label("Open Link", systemImage: "arrow.up.right.square") }
-                Button(action: onCheck) {
-                    if checking { ProgressView().controlSize(.small) } else { Label("Check Link", systemImage: "arrow.clockwise") }
+                    .buttonStyle(.borderedProminent)
+            }
+            Button("Edit…", action: onEdit).keyboardShortcut("e", modifiers: .command)
+            Menu {
+                if webURL(coverage.url) != nil {
+                    Button("Check Link", action: onCheck).disabled(checking)
                 }
-                .disabled(checking)
-                .help("Open the link and note whether the page is still there")
-            }
-            if let copy = coverage.savedCopy {
-                Button { model.openCoverageFile(copy) } label: { Label("Saved Copy", systemImage: "doc.text") }
-                    .help("Open the copy of the page Manager kept")
-            }
-            Button {
-                let c = coverage
-                model.perform(c.includeInPressKit ? "Removed from press kit: \(c.headline)" : "Added to press kit: \(c.headline)", showUndo: true) { ws in
-                    if let i = ws.coverage.firstIndex(where: { $0.id == c.id }) { ws.coverage[i].includeInPressKit.toggle() }
+                if let copy = coverage.savedCopy {
+                    Button("Open Saved Copy") { model.openCoverageFile(copy) }
+                }
+                if !coverage.quote.isBlank {
+                    Button("Copy Quote with Credit") { Clipboard.copy("“\(coverage.quote)” — \(coverage.citation)") }
+                }
+                Divider()
+                Button(coverage.includeInPressKit ? "Remove from Press Kit" : "Add to Press Kit") {
+                    let c = coverage
+                    model.perform(c.includeInPressKit ? "Removed from press kit: \(c.headline)" : "Added to press kit: \(c.headline)", showUndo: true) { ws in
+                        if let i = ws.coverage.firstIndex(where: { $0.id == c.id }) { ws.coverage[i].includeInPressKit.toggle() }
+                    }
                 }
             } label: {
-                Label(coverage.includeInPressKit ? "Remove from Press Kit" : "Add to Press Kit", systemImage: "newspaper")
+                Label("More", systemImage: "ellipsis.circle")
             }
+            .fixedSize()
+            if checking { ProgressView().controlSize(.small) }
         }
     }
 
@@ -395,7 +401,7 @@ private struct CoverageDetail: View {
                     .foregroundStyle(.secondary)
                 Button("Add a Quote…", action: onEdit)
             } else {
-                Text("“\(coverage.quote)”").font(.title3).italic().textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                Text("“\(coverage.quote)”").font(Theme.display(19, weight: .regular)).italic().textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Text("— \(coverage.citation)").foregroundStyle(.secondary)
                     Spacer()
@@ -661,7 +667,7 @@ private struct AddCoverageLinksSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Add several links").font(.title2.weight(.semibold))
+            Text("Add several links").font(Theme.display(22))
             Text("Paste links, or a whole email or document that contains them. Manager opens each page once, fills in the details, and you choose what to keep. Nothing is posted or sent.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if drafts.isEmpty && !reading {
@@ -780,7 +786,7 @@ private struct CoverageImportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import coverage").font(.title2.weight(.semibold))
+            Text("Import coverage").font(Theme.display(22))
             Text("\(fileName): \(preview.totalRows) row\(preview.totalRows == 1 ? "" : "s"). Columns Manager understands include date, outlet, title, type, url, author, rating, quote, excerpt, notes and release.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 16) {

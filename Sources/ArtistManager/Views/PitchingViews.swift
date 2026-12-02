@@ -269,7 +269,7 @@ struct BatchPitchSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pitch several contacts").font(.title2.weight(.semibold))
+            Text("Pitch several contacts").font(Theme.display(22))
             Text("Manager drafts a separate, personal note to each person. Nothing goes out until you approve each one and send it from your mail app.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
