@@ -30,6 +30,12 @@ if [ -z "${GITHUB_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
   exit 0
 fi
 
+# Resolve the screenshot folder now: the steps below run in a temporary directory.
+snapshots=""
+if [ -n "${SNAPSHOT_SOURCE:-}" ] && [ -d "${SNAPSHOT_SOURCE}" ]; then
+  snapshots="$(cd "${SNAPSHOT_SOURCE}" && pwd)"
+fi
+
 remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 for attempt in 1 2 3 4; do
   dir="$(mktemp -d)"
@@ -45,10 +51,10 @@ for attempt in 1 2 3 4; do
     cp "$report" "${name}.txt"
     git add "${name}.txt"
     # Screenshots of every page, when the tests rendered them (CI sets SNAPSHOT_DIR=logs/snapshots).
-    if [ -n "${SNAPSHOT_SOURCE:-}" ] && ls "${SNAPSHOT_SOURCE}"/*.png >/dev/null 2>&1; then
+    if [ -n "$snapshots" ] && ls "$snapshots"/*.png >/dev/null 2>&1; then
       git rm -rq --ignore-unmatch snapshots
       mkdir -p snapshots
-      cp "${SNAPSHOT_SOURCE}"/*.png snapshots/
+      cp "$snapshots"/*.png snapshots/
       git add snapshots
     fi
     git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
