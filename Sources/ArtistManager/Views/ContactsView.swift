@@ -363,11 +363,12 @@ private struct ContactDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                HStack(alignment: .top, spacing: 16) {
+                AdaptiveColumns {
                     VStack(spacing: 16) {
                         detailsCard
                         followUpCard
                     }
+                } trailing: {
                     VStack(spacing: 16) {
                         historyCard
                         if !openTasks.isEmpty { tasksCard }
@@ -403,17 +404,19 @@ private struct ContactDetail: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            Avatar(name: contact.displayName, size: 52)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(contact.displayName).font(Theme.display(26))
-                HStack(spacing: 8) {
-                    Text([contact.role.label, contact.organization].filter { !$0.isBlank }.joined(separator: " · "))
-                        .foregroundStyle(.secondary)
-                    if contact.isTeamMember { StatusBadge(text: "On your team", tone: .info, symbol: "star") }
+        DetailHeader {
+            HStack(alignment: .center, spacing: 14) {
+                Avatar(name: contact.displayName, size: 52)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(contact.displayName).font(Theme.display(26)).lineLimit(2)
+                    HStack(spacing: 8) {
+                        Text([contact.role.label, contact.organization].filter { !$0.isBlank }.joined(separator: " · "))
+                            .foregroundStyle(.secondary)
+                        if contact.isTeamMember { StatusBadge(text: "On your team", tone: .info, symbol: "star") }
+                    }
                 }
             }
-            Spacer()
+        } actions: {
             Menu {
                 ForEach(suggestedKinds, id: \.self) { kind in
                     Button(kind.label) {

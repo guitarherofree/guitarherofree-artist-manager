@@ -122,6 +122,48 @@ struct ColumnHeader<Trailing: View>: View {
     }
 }
 
+/// Two columns side by side when there's room, one above the other when the window is narrow.
+struct AdaptiveColumns<Leading: View, Trailing: View>: View {
+    var leadingWidth: CGFloat = 340
+    var trailingWidth: CGFloat = 260
+    var spacing: CGFloat = 16
+    @ViewBuilder var leading: () -> Leading
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: spacing) {
+                leading().frame(minWidth: leadingWidth, idealWidth: leadingWidth, maxWidth: .infinity, alignment: .top)
+                trailing().frame(minWidth: trailingWidth, idealWidth: trailingWidth, maxWidth: .infinity, alignment: .top)
+            }
+            VStack(alignment: .leading, spacing: spacing) {
+                leading()
+                trailing()
+            }
+        }
+    }
+}
+
+/// A detail-page header: who or what it is, then its actions — beside it when there's room, below it when there isn't.
+struct DetailHeader<Identity: View, Actions: View>: View {
+    @ViewBuilder var identity: () -> Identity
+    @ViewBuilder var actions: () -> Actions
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 16) {
+                identity()
+                Spacer(minLength: 0)
+                HStack(spacing: 8) { actions() }.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                identity()
+                HStack(spacing: 8) { actions() }.fixedSize()
+            }
+        }
+    }
+}
+
 /// Initials in a soft disc, for people.
 struct Avatar: View {
     var name: String

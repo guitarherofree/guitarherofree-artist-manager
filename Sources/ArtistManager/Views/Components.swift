@@ -128,14 +128,17 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(Theme.pageTitle).accessibilityAddTraits(.isHeader)
+                Text(title).font(Theme.pageTitle).lineLimit(1).accessibilityAddTraits(.isHeader)
                 if !subtitle.isEmpty {
+                    // No fixedSize here: inside a VStack above a scroll view it made the page refuse to shrink,
+                    // which pushed the whole window's content off the top and bottom on short screens.
                     Text(subtitle)
                         .foregroundStyle(.secondary)
+                        .lineLimit(3)
                         .frame(maxWidth: 620, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .layoutPriority(1)
             Spacer(minLength: 0)
             trailing()
         }
