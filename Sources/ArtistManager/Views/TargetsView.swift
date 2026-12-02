@@ -103,16 +103,15 @@ struct TargetsView: View {
                     HStack {
                         Text("Targets").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
                         Spacer()
-                        addMenu
-                    }
-                    HStack {
-                        fileMenu
                         if suggestionCount > 0 {
-                            Button("\(suggestionCount) Suggested") { suggesting = true }
+                            Button("\(suggestionCount) suggested") { suggesting = true }
+                                .buttonStyle(.borderless)
+                                .controlSize(.small)
                                 .help("Outlets and labels from your contacts and coverage that aren't on the list yet")
                         }
+                        fileMenu
+                        addMenu
                     }
-                    .controlSize(.small)
                     TextField("Search name, genre, location, notes", text: $search).textFieldStyle(.roundedBorder)
                     HStack {
                         Picker("Type", selection: $kindFilter) {
@@ -232,9 +231,13 @@ struct TargetsView: View {
             }
             .disabled(all.isEmpty)
         } label: {
-            Label("Import / Export", systemImage: "square.and.arrow.up.on.square")
+            Image(systemName: "ellipsis.circle")
         }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
+        .help("Import and export")
+        .accessibilityLabel("Import and export targets")
     }
 
     private func importCSV() {

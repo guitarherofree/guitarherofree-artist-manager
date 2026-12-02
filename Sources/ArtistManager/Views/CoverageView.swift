@@ -71,20 +71,13 @@ struct CoverageView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("Coverage").font(Theme.columnTitle).accessibilityAddTraits(.isHeader)
+                        if checking {
+                            ProgressView().controlSize(.small).help("Checking links…")
+                        }
                         Spacer()
+                        fileMenu
                         addMenu
                     }
-                    HStack {
-                        fileMenu
-                        Button {
-                            checkLinks(items.map(\.id))
-                        } label: {
-                            if checking { ProgressView().controlSize(.small) } else { Label("Check Links", systemImage: "link") }
-                        }
-                        .help("Open each link shown and note any that no longer work")
-                        .disabled(checking || !items.contains { !$0.url.isBlank })
-                    }
-                    .controlSize(.small)
                     TextField("Search outlet, headline, writer, quote", text: $search).textFieldStyle(.roundedBorder)
                     HStack {
                         Picker("Type", selection: $kindFilter) {
@@ -182,15 +175,22 @@ struct CoverageView: View {
 
     private var fileMenu: some View {
         Menu {
+            Button("Check Links") { checkLinks(items.map(\.id)) }
+                .disabled(checking || !items.contains { !$0.url.isBlank })
+            Divider()
             Button("Import a CSV File…") { importCSV() }
             Button("Export as CSV…") {
                 model.exportText(model.exportCoverageCSV(), suggestedName: "Coverage.csv", types: [.commaSeparatedText], logTitle: "Exported coverage")
             }
             .disabled(all.isEmpty)
         } label: {
-            Label("Import / Export", systemImage: "square.and.arrow.up.on.square")
+            Image(systemName: "ellipsis.circle")
         }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
+        .help("Check links, import and export")
+        .accessibilityLabel("More coverage actions")
     }
 
     // MARK: Actions

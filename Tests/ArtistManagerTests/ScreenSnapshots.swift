@@ -25,41 +25,29 @@ final class ScreenSnapshots: XCTestCase {
         let updates = UpdateController()
 
         let dark: Set<SidebarItem> = [.today, .releases, .coverage, .targets]
-        var layout: [String] = ["page\tshortest whole window\tshortest page alone"]
+        var layout: [String] = ["page\twindow\tcontent view\tfitting"]
         for item in SidebarItem.allCases {
             model.banner = nil
             model.selection = item
-            try render(model: model, updates: updates, name: item.rawValue, appearance: .aqua, to: out)
-            layout.append(measure(item, model: model, updates: updates))
+            layout.append(try render(model: model, updates: updates, name: item.rawValue, appearance: .aqua, to: out))
             if dark.contains(item) {
-                try render(model: model, updates: updates, name: item.rawValue + "-dark", appearance: .darkAqua, to: out)
+                _ = try render(model: model, updates: updates, name: item.rawValue + "-dark", appearance: .darkAqua, to: out)
             }
         }
         try layout.joined(separator: "\n").write(to: out.appendingPathComponent("layout.txt"), atomically: true, encoding: .utf8)
     }
 
-    /// How short each page can get. A page that can't shrink forces the window taller than small screens allow.
-    private func measure(_ item: SidebarItem, model: AppModel, updates: UpdateController) -> String {
-        let whole = NSHostingController(rootView: RootView()
-            .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner() }
-            .environmentObject(model)
-            .environment(updates))
-        let page = NSHostingController(rootView: RootView.page(item)
-            .environmentObject(model)
-            .environment(updates))
-        let w = whole.sizeThatFits(in: CGSize(width: 1360, height: 200))
-        let p = page.sizeThatFits(in: CGSize(width: 1120, height: 200))
-        return "\(item.rawValue)\t\(Int(w.height))\t\(Int(p.height))"
-    }
-
-    private func render(model: AppModel, updates: UpdateController, name: String, appearance: NSAppearance.Name, to dir: URL) throws {
+    /// Renders the window the way the app shows it (no fixed frame, so a page that can't shrink would grow the window)
+    /// and returns the window and content sizes, so layout problems show up in layout.txt as well as in the picture.
+    @discardableResult
+    private func render(model: AppModel, updates: UpdateController, name: String, appearance: NSAppearance.Name, to dir: URL) throws -> String {
         let size = NSSize(width: 1360, height: 880)
         let view = RootView()
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner() }
             .environmentObject(model)
             .environment(updates)
             .tint(Theme.indigo)
-            .frame(width: size.width, height: size.height)
+            .frame(minWidth: 980, minHeight: 640)
         let host = NSHostingView(rootView: view)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -67,6 +55,7 @@ final class ScreenSnapshots: XCTestCase {
         window.title = "Manager"
         window.appearance = NSAppearance(named: appearance)
         window.contentView = host
+        window.setContentSize(size)
         window.setFrameOrigin(NSPoint(x: 40, y: 40))
         window.orderFrontRegardless()
         host.layoutSubtreeIfNeeded()
@@ -76,15 +65,19 @@ final class ScreenSnapshots: XCTestCase {
         let target = window.contentView?.superview ?? host
         guard let rep = target.bitmapImageRepForCachingDisplay(in: target.bounds) else {
             XCTFail("Couldn't make a bitmap for \(name)")
-            return
+            return name
         }
         target.cacheDisplay(in: target.bounds, to: rep)
         guard let png = rep.representation(using: .png, properties: [:]) else {
             XCTFail("Couldn't encode \(name)")
-            return
+            return name
         }
         try png.write(to: dir.appendingPathComponent("\(name).png"))
+        let info = [name, "\(Int(window.frame.width))×\(Int(window.frame.height))",
+                    "\(Int(host.frame.width))×\(Int(host.frame.height))",
+                    "\(Int(host.fittingSize.width))×\(Int(host.fittingSize.height))"].joined(separator: "\t")
         window.orderOut(nil)
+        return info
     }
 }
 #endif
