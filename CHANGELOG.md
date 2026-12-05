@@ -2,13 +2,15 @@
 
 To publish a release, add a `## x.y.z` section at the top with notes and push to main.
 
+## 0.4.1
+- The original app icon is back. Everything else from 0.4.0 stays the same.
+
 ## 0.4.0
 - **A new look.** Manager has a calmer, more polished design: deep indigo with brass accents, serif titles, quieter cards, and colors that mean the same thing everywhere (green for done, brass for waiting, red for overdue or a problem). Dark mode gets its own matching colors.
 - **Today** now opens with the date, a countdown to your next release with its progress and next step, four numbers at a glance, and a day-by-day “Coming up” list.
 - The sidebar is grouped into Music, Promotion, People, You and Manager, with your artist name at the top.
 - People get initials avatars and releases get colored cover tiles in their lists. Import, export and link checks in Coverage, Targets, Team and Contacts moved into a ••• menu next to the add button.
 - Works better in smaller windows: pages no longer get pushed off the top of the window on short screens, tabs turn into a menu when there isn't room for them, and contact pages stack their cards instead of squeezing them.
-- A new app icon.
 
 ## 0.3.0
 - **Legacy**: a new page for planning what happens to your music if you can't look after it. Choose who would handle your catalog and a backup, note your will, trust and agreements and where each one is, list the accounts someone would need and where each sign-in is kept (never the password), write down where your masters, stems and session files are, and set out your wishes for the catalog, unreleased music, licensing and your name, image and voice.
