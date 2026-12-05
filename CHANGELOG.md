@@ -2,6 +2,14 @@
 
 To publish a release, add a `## x.y.z` section at the top with notes and push to main.
 
+## 0.5.0
+- **Orbit**, a new page under You, for planning where you spend the year. Lay out your places in travel order and see the year as one line, January to December, with where you'll be and when.
+- Slide each place's months in half-month steps. Give a place the range you usually stay (say 6–8 months) and Manager tells you when you're outside it. **Fit to the Year** adjusts your places to add up to 12 months, keeps them inside their ranges, and puts any extra time on your home base.
+- Each stay has three sliders for **production**, **visibility** and **expansion** that always add up to 100%. The page shows how the whole year divides between them, weighted by how long you're in each place.
+- **Residencies**: add the program, host, location, status, application deadline and link. A residency can take its own time in the year or happen during another stay, in which case its weeks come out of that stay. Residencies you haven't heard back on still count, shown lighter, and you can put an application deadline on your task list.
+- **Start with Mexico, Georgia, Berlin, New York and London** fills in your usual year to adjust from. Pick the plan's year and the month it starts in, and export it as Markdown.
+- Page buttons no longer get squeezed by long page descriptions.
+
 ## 0.4.1
 - The original app icon is back. Everything else from 0.4.0 stays the same.
 

@@ -506,7 +506,8 @@ private struct YearLine: View {
                 Color.clear
             }
             .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.white)
+            // The surface color reads against the bar in both modes: white on deep indigo, near-black on light indigo.
+            .foregroundStyle(Theme.surface)
             .lineLimit(1)
             .padding(.horizontal, 4)
         }
