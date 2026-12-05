@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Where the year goes: places and residencies in travel order, how long each one lasts,
-/// and how each stay divides between production, visibility and expansion.
+/// and whether each stay is for production, visibility or expansion.
 struct OrbitView: View {
     @EnvironmentObject var model: AppModel
     @State private var draft = OrbitPlan()
@@ -15,7 +15,7 @@ struct OrbitView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageHeader("Orbit", subtitle: "Where you'll spend the year, how long you'll stay, and what each place is for.") {
+            PageHeader("Orbit", subtitle: "Where you'll spend the year, how long you'll stay, and which category each stay is in.") {
                 HStack {
                     Button("Revert") { draft = model.workspace.orbit; fitNote = nil }.disabled(!hasChanges)
                     Button("Save Changes") { save() }
@@ -36,7 +36,7 @@ struct OrbitView: View {
                         AdaptiveColumns(leadingWidth: 440, trailingWidth: 250) {
                             stopsCard
                         } trailing: {
-                            focusCard
+                            categoriesCard
                         }
                     }
                     .pageFrame(maxWidth: 1120)
@@ -75,7 +75,7 @@ struct OrbitView: View {
                 .foregroundStyle(Theme.indigo)
                 .accessibilityHidden(true)
             Text("Plan where your year goes").font(Theme.display(22))
-            Text("Add the places you split your time between and how long you usually stay. Slide the months and the focus of each stay, and Manager shows how the year adds up.")
+            Text("Add the places you split your time between and how long you usually stay. Put each stay in production, visibility or expansion, slide the months, and Manager shows how the year adds up.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
@@ -136,6 +136,7 @@ struct OrbitView: View {
             }
 
             YearLine(plan: draft)
+            CategoryLegend()
 
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 balanceText(open)
@@ -232,6 +233,7 @@ struct OrbitView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
+                        CategorySwatch(category: stop.group)
                         Text(stop.displayName).font(.system(size: 14, weight: .semibold))
                         if stop.isHomeBase { StatusBadge(text: "Home base", tone: .info, symbol: "house") }
                         if stop.isResidency {
@@ -248,11 +250,16 @@ struct OrbitView: View {
             }
 
             if stop.isResidency {
-                Stepper(value: stopBinding.weeks, in: 1...52) {
-                    Text("Length").foregroundStyle(.secondary)
+                HStack {
+                    CategoryPicker(selection: stopBinding.group)
+                    Spacer(minLength: 8)
+                    Stepper(value: stopBinding.weeks, in: 1...52) {
+                        Text("Length").foregroundStyle(.secondary)
+                    }
+                    .fixedSize()
                 }
-                .fixedSize()
             } else {
+                CategoryPicker(selection: stopBinding.group)
                 Slider(value: Binding(
                     get: { stop.months },
                     set: { stopBinding.wrappedValue.months = ($0 * 2).rounded() / 2 }
@@ -266,8 +273,6 @@ struct OrbitView: View {
                 .labelsHidden()
                 .accessibilityValue(OrbitMath.monthsText(stop.months))
             }
-
-            FocusSliders(mix: stopBinding.mix)
         }
     }
 
@@ -337,28 +342,28 @@ struct OrbitView: View {
         .accessibilityLabel("Actions for \(stop.displayName)")
     }
 
-    // MARK: Focus
+    // MARK: Categories
 
-    private var focusCard: some View {
-        let mix = OrbitMath.yearMix(draft)
-        let months = OrbitMath.focusMonths(draft)
+    private var categoriesCard: some View {
+        let shares = OrbitMath.categoryShares(draft)
+        let months = OrbitMath.categoryMonths(draft)
         let tentative = OrbitMath.tentativeMonths(draft)
-        return Card("What the year is for", symbol: "chart.bar.xaxis") {
-            VStack(alignment: .leading, spacing: 14) {
-                if mix.isEmpty {
+        return Card("How the year splits", symbol: "chart.bar.xaxis") {
+            VStack(alignment: .leading, spacing: 16) {
+                if shares.isEmpty {
                     Text("Give a place some time to see how the year splits.")
                         .font(Theme.caption).foregroundStyle(.secondary)
                 } else {
-                    ForEach(Focus.allCases) { focus in
-                        FocusMeter(focus: focus, share: mix[focus] ?? 0, months: months[focus] ?? 0)
+                    ForEach(OrbitCategory.allCases) { category in
+                        CategoryMeter(category: category, share: shares[category] ?? 0, months: months[category] ?? 0,
+                                      stops: OrbitMath.stops(in: category, draft).map(\.displayName))
                     }
                 }
                 if tentative > 0 {
                     Text("Includes \(OrbitMath.monthsText(tentative)) for residencies you haven't confirmed.")
                         .font(Theme.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Each place's sliders set how its time divides. The year's split follows how long you're in each place.")
-                    .font(Theme.caption).foregroundStyle(.tertiary)
             }
         }
     }
@@ -366,11 +371,8 @@ struct OrbitView: View {
     // MARK: Editing
 
     private func add(_ kind: OrbitStopKind) {
-        var stop = OrbitStop(kind: kind)
-        if kind == .residency {
-            stop.weeks = 4
-            stop.mix = FocusMix(production: 70, visibility: 10, expansion: 20)
-        }
+        var stop = OrbitStop(kind: kind, category: .production)
+        if kind == .residency { stop.weeks = 4 }
         editingIsNew = true
         editing = stop
     }
@@ -499,21 +501,20 @@ private struct YearLine: View {
         let stop = segment.stop
         return ZStack {
             RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Theme.indigo.opacity(stop.isTentative ? 0.38 : (stop.isResidency ? 0.78 : 1)))
+                .fill(Theme.category(stop.group).opacity(stop.isTentative ? 0.4 : 1))
             ViewThatFits(in: .horizontal) {
                 Text(stop.displayName)
                 Text(abbreviation(stop.displayName))
                 Color.clear
             }
             .font(.system(size: 11, weight: .medium))
-            // The surface color reads against the bar in both modes: white on deep indigo, near-black on light indigo.
-            .foregroundStyle(Theme.surface)
+            .foregroundStyle(stop.isTentative ? Color.primary : Theme.categoryInk(stop.group))
             .lineLimit(1)
             .padding(.horizontal, 4)
         }
         .frame(width: width, height: barHeight)
         .offset(x: CGFloat(segment.start) * scale)
-        .help("\(stop.displayName): \(OrbitMath.spanText(plan, segment)), \(stop.isResidency ? OrbitMath.weeksText(stop.weeks) : OrbitMath.monthsText(stop.months))\(stop.isTentative ? ", not confirmed yet" : "")")
+        .help("\(stop.displayName), \(stop.group.label.lowercased()): \(OrbitMath.spanText(plan, segment)), \(stop.isResidency ? OrbitMath.weeksText(stop.weeks) : OrbitMath.monthsText(stop.months))\(stop.isTentative ? ", not confirmed yet" : "")")
     }
 
     /// "NY" for New York, "Ber" for Berlin.
@@ -524,55 +525,64 @@ private struct YearLine: View {
     }
 
     private func accessibilitySummary(_ segments: [OrbitSegment]) -> String {
-        let parts = segments.map { "\($0.stop.displayName), \(OrbitMath.spanText(plan, $0))" }
+        let parts = segments.map { "\($0.stop.displayName), \($0.stop.group.label), \(OrbitMath.spanText(plan, $0))" }
         return "Year line: " + parts.joined(separator: "; ")
     }
 }
 
-// MARK: - Focus controls
+// MARK: - Category controls
 
-/// Three linked sliders for production, visibility and expansion; moving one shares the rest between the others.
-private struct FocusSliders: View {
-    @Binding var mix: FocusMix
-
+private struct CategorySwatch: View {
+    var category: OrbitCategory
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            ForEach(Focus.allCases) { focus in
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Text(focus.label)
-                        Spacer(minLength: 4)
-                        Text("\(mix[focus])%").monospacedDigit()
-                    }
-                    .font(Theme.caption)
-                    .foregroundStyle(.secondary)
-                    .help(focus.explanation)
-                    Slider(value: Binding(
-                        get: { Double(mix[focus]) },
-                        set: { mix = mix.setting(focus, to: Int(($0 / 5).rounded()) * 5) }
-                    ), in: 0...100)
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .accessibilityLabel(focus.label)
-                    .accessibilityValue("\(mix[focus]) percent")
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
+        RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+            .fill(Theme.category(category))
+            .frame(width: 10, height: 10)
+            .accessibilityHidden(true)
     }
 }
 
-/// One row of the year's split: name, share and a bar against the whole year.
-private struct FocusMeter: View {
-    var focus: Focus
+private struct CategoryPicker: View {
+    @Binding var selection: OrbitCategory
+    var body: some View {
+        Picker("Category", selection: $selection) {
+            ForEach(OrbitCategory.allCases) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+        .controlSize(.small)
+    }
+}
+
+/// The key for the year line's colors.
+private struct CategoryLegend: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(OrbitCategory.allCases) { category in
+                HStack(spacing: 6) {
+                    CategorySwatch(category: category)
+                    Text(category.label)
+                }
+            }
+        }
+        .font(Theme.caption)
+        .foregroundStyle(.secondary)
+    }
+}
+
+/// One category's share of the year: name, months, a bar against the whole year, and the stays in it.
+private struct CategoryMeter: View {
+    var category: OrbitCategory
     var share: Double
     var months: Double
+    var stops: [String]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
-                Label(focus.label, systemImage: focus.symbol)
-                    .font(.system(size: 13, weight: .medium))
+                CategorySwatch(category: category)
+                Text(category.label).font(.system(size: 13, weight: .medium))
                 Spacer()
                 Text(OrbitMath.percentText(share))
                     .font(Theme.display(18, weight: .medium))
@@ -582,12 +592,12 @@ private struct FocusMeter: View {
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 3).fill(Theme.well)
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(Theme.indigo)
+                        .fill(Theme.category(category))
                         .frame(width: max(0, geo.size.width * CGFloat(min(1, share))))
                 }
             }
             .frame(height: 6)
-            Text("About \(OrbitMath.monthsText(months)). \(focus.explanation)")
+            Text(stops.isEmpty ? "Nothing here yet." : "\(OrbitMath.monthsText(months)): \(stops.joined(separator: ", "))")
                 .font(Theme.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -613,8 +623,10 @@ private struct OrbitStopEditor: View {
             Text(title).font(Theme.display(22)).padding([.horizontal, .top], 20)
             Form {
                 if stop.isResidency { residencyFields } else { placeFields }
-                Section("What it's for") {
-                    FocusSliders(mix: $stop.mix)
+                Section {
+                    LabeledContent("Category") {
+                        CategoryPicker(selection: $stop.group)
+                    }
                 }
                 Section("Notes") {
                     TextField("Notes", text: $stop.notes, prompt: Text(stop.isResidency ? "What you'll make there" : "Studio, people to see, shows"), axis: .vertical)

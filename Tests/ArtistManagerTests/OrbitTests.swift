@@ -8,24 +8,24 @@ final class OrbitTests: XCTestCase {
         plan.stops.first { $0.name == name }!
     }
 
-    // MARK: Focus
+    // MARK: Categories
 
-    func testFocusSlidersAlwaysAddUpTo100() {
-        let mix = FocusMix(production: 70, visibility: 10, expansion: 20)
-        let more = mix.setting(.visibility, to: 40)
-        XCTAssertEqual(more.visibility, 40)
-        XCTAssertEqual(more.production + more.visibility + more.expansion, 100)
-        // The other two keep their 70:20 proportion.
-        XCTAssertEqual(more.production, 47)
-        XCTAssertEqual(more.expansion, 13)
+    func testEveryStayHasOneCategory() {
+        let plan = usual()
+        XCTAssertEqual(plan.stops.map(\.group), [.production, .visibility, .expansion, .visibility, .expansion])
+        var stay = OrbitStop(name: "Paris")
+        XCTAssertEqual(stay.group, .production, "New stays start in production")
+        stay.group = .visibility
+        XCTAssertEqual(stay.category, .visibility)
+    }
 
-        let all = mix.setting(.production, to: 100)
-        XCTAssertEqual([all.production, all.visibility, all.expansion], [100, 0, 0])
-        // From zero, the rest is shared evenly.
-        let back = all.setting(.production, to: 50)
-        XCTAssertEqual([back.production, back.visibility, back.expansion], [50, 25, 25])
-        XCTAssertEqual(mix.setting(.expansion, to: 140).expansion, 100)
-        XCTAssertEqual(mix.leading, .production)
+    func testPlansSavedWithPercentagesPickTheLargestShare() throws {
+        let json = #"{"orbit":{"year":2027,"stops":[{"id":"\#(UUID().uuidString)","name":"Berlin","months":1.5,"mix":{"production":20,"visibility":30,"expansion":50}},{"id":"\#(UUID().uuidString)","name":"Georgia","months":1.5,"mix":{"production":40,"visibility":40,"expansion":20}}]}}"#
+        let ws = try TolerantDecoding.decodeWorkspace(Data(json.utf8))
+        XCTAssertEqual(ws.orbit.stops.map(\.group), [.expansion, .production])
+        var berlin = ws.orbit.stops[0]
+        berlin.group = .visibility
+        XCTAssertNil(berlin.mix, "Choosing a category replaces the old percentages")
     }
 
     // MARK: Year
@@ -83,27 +83,25 @@ final class OrbitTests: XCTestCase {
         XCTAssertEqual(OrbitMath.tentativeMonths(plan), 48.0 / 52, accuracy: 0.001)
     }
 
-    func testYearMixFollowsTime() {
-        var plan = OrbitPlan()
-        plan.stops = [
-            OrbitStop(name: "Home", months: 9, mix: FocusMix(production: 100, visibility: 0, expansion: 0)),
-            OrbitStop(name: "Tour", months: 3, mix: FocusMix(production: 0, visibility: 100, expansion: 0)),
-        ]
-        var mix = OrbitMath.yearMix(plan)
-        XCTAssertEqual(mix[.production]!, 0.75, accuracy: 0.0001)
-        XCTAssertEqual(mix[.visibility]!, 0.25, accuracy: 0.0001)
-        XCTAssertEqual(OrbitMath.focusMonths(plan)[.production]!, 9, accuracy: 0.0001)
+    func testMonthsAddUpByCategory() {
+        var plan = usual()
+        var months = OrbitMath.categoryMonths(plan)
+        XCTAssertEqual(months[.production], 7)
+        XCTAssertEqual(months[.visibility], 2)
+        XCTAssertEqual(months[.expansion], 2)
+        XCTAssertEqual(OrbitMath.categoryShares(plan)[.production]!, 7.0 / 11, accuracy: 0.0001)
+        XCTAssertEqual(OrbitMath.stops(in: .visibility, plan).map(\.name), ["Georgia", "New York"])
 
-        // A month-long expansion residency during the home stay takes its time out of home.
-        var residency = OrbitStop(kind: .residency, name: "Label camp", months: 1,
-                                  mix: FocusMix(production: 0, visibility: 0, expansion: 100))
+        // A month-long expansion residency during Mexico takes its time out of production.
+        var residency = OrbitStop(kind: .residency, name: "Label camp", months: 1, category: .expansion)
         residency.withinStopID = plan.stops[0].id
         residency.status = .accepted
         plan.stops.append(residency)
-        mix = OrbitMath.yearMix(plan)
-        XCTAssertEqual(mix[.production]!, 8.0 / 12, accuracy: 0.0001)
-        XCTAssertEqual(mix[.expansion]!, 1.0 / 12, accuracy: 0.0001)
-        XCTAssertEqual(OrbitMath.plannedMonths(plan), 12)
+        months = OrbitMath.categoryMonths(plan)
+        XCTAssertEqual(months[.production], 6)
+        XCTAssertEqual(months[.expansion], 3)
+        XCTAssertEqual(OrbitMath.plannedMonths(plan), 11)
+        XCTAssertEqual(OrbitMath.stops(in: .expansion, plan).map(\.name), ["Label camp", "Berlin", "London"])
     }
 
     // MARK: Fitting
@@ -177,8 +175,9 @@ final class OrbitTests: XCTestCase {
         plan.stops.append(residency)
         let text = OrbitMath.markdown(plan, artist: "Juniper Vale")
         XCTAssertTrue(text.hasPrefix("# Juniper Vale — Orbit 2027"))
-        XCTAssertTrue(text.contains("- **Mexico**, Jan 1 – Jul 31 (7 months), home base"))
-        XCTAssertTrue(text.contains("During this stay: Sound Lab, 4 weeks (Hollow Pines, Accepted)"))
+        XCTAssertTrue(text.contains("- **Mexico** (production), Jan 1 – Jul 31, 7 months, home base"))
+        XCTAssertTrue(text.contains("During this stay: Sound Lab (production), 4 weeks, Hollow Pines, Accepted"))
+        XCTAssertTrue(text.contains("- Visibility: 2 months (18%)"))
         XCTAssertTrue(text.contains("1 month still open."))
     }
 
@@ -194,7 +193,7 @@ final class OrbitTests: XCTestCase {
         XCTAssertEqual(loaded.orbit.year, 2027)
         XCTAssertEqual(loaded.orbit.stops.first?.name, "Berlin")
         XCTAssertEqual(loaded.orbit.stops.first?.kind, .place)
-        XCTAssertEqual(loaded.orbit.stops.first?.mix, FocusMix())
+        XCTAssertEqual(loaded.orbit.stops.first?.group, .production)
         XCTAssertNil(loaded.orbit.stops.first?.minMonths)
     }
 

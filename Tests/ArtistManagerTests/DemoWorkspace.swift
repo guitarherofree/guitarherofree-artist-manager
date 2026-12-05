@@ -149,13 +149,11 @@ enum DemoWorkspace {
         // Orbit: the usual year, a residency during the Mexico stretch and one still waiting to hear back.
         ws.orbit = OrbitStarter.usual(year: OrbitPlan.suggestedYear(now: now))
         var pines = OrbitStop(kind: .residency, name: "Hollow Pines Residency", location: "Oaxaca, Mexico",
-                              mix: FocusMix(production: 80, visibility: 0, expansion: 20),
-                              host: "Hollow Pines Arts", status: .accepted)
+                              category: .production, host: "Hollow Pines Arts", status: .accepted)
         pines.weeks = 4
         pines.withinStopID = ws.orbit.stops[0].id
         var tidewater = OrbitStop(kind: .residency, name: "Tidewater Sound", location: "Lisbon, Portugal",
-                                  mix: FocusMix(production: 60, visibility: 10, expansion: 30),
-                                  host: "Tidewater Studios", status: .applied, deadline: today.adding(days: 20))
+                                  category: .expansion, host: "Tidewater Studios", status: .applied, deadline: today.adding(days: 20))
         tidewater.weeks = 4
         ws.orbit.stops += [pines, tidewater]
 

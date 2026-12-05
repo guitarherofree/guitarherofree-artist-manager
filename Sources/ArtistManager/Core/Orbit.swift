@@ -41,8 +41,8 @@ enum ResidencyStatus: String, Codable, CaseIterable, Identifiable {
     var isOpenApplication: Bool { self == .idea || self == .applying }
 }
 
-/// Production, visibility and expansion: what a stretch of time is for.
-enum Focus: String, Codable, CaseIterable, Identifiable {
+/// The three categories a stretch of the year belongs to.
+enum OrbitCategory: String, Codable, CaseIterable, Identifiable {
     case production, visibility, expansion
     var id: String { rawValue }
     var label: String {
@@ -52,75 +52,21 @@ enum Focus: String, Codable, CaseIterable, Identifiable {
         case .expansion: return "Expansion"
         }
     }
-    var explanation: String {
-        switch self {
-        case .production: return "Writing, recording and finishing the work."
-        case .visibility: return "Shows, press, content and being seen."
-        case .expansion: return "New collaborators, labels, markets and audiences."
-        }
-    }
-    var symbol: String {
-        switch self {
-        case .production: return "music.note"
-        case .visibility: return "eye"
-        case .expansion: return "arrow.up.right.circle"
-        }
-    }
 }
 
-/// How a stay divides between the three focuses, in whole percents that always add up to 100.
+/// How 0.5.0 stored a stay's purpose (three percentages). Read only, to pick a category for plans saved then.
 struct FocusMix: Codable, Equatable {
     var production = 34
     var visibility = 33
     var expansion = 33
 
-    init(production: Int = 34, visibility: Int = 33, expansion: Int = 33) {
-        self.production = production
-        self.visibility = visibility
-        self.expansion = expansion
-    }
-
-    subscript(focus: Focus) -> Int {
-        get {
-            switch focus {
-            case .production: return production
-            case .visibility: return visibility
-            case .expansion: return expansion
-            }
-        }
-        set {
-            switch focus {
-            case .production: production = newValue
-            case .visibility: visibility = newValue
-            case .expansion: expansion = newValue
-            }
-        }
-    }
-
-    /// Sets one focus and shares what's left between the other two in their current proportion,
-    /// so the three always add up to 100.
-    func setting(_ focus: Focus, to percent: Int) -> FocusMix {
-        let value = min(100, max(0, percent))
-        let others = Focus.allCases.filter { $0 != focus }
-        let remaining = 100 - value
-        let a = self[others[0]], b = self[others[1]]
-        var first: Int
-        if a + b == 0 {
-            first = remaining / 2
-        } else {
-            first = Int((Double(remaining) * Double(a) / Double(a + b)).rounded())
-        }
-        first = min(remaining, max(0, first))
-        var result = self
-        result[focus] = value
-        result[others[0]] = first
-        result[others[1]] = remaining - first
-        return result
-    }
-
-    /// The focus with the largest share.
-    var leading: Focus {
-        Focus.allCases.max { self[$0] < self[$1] } ?? .production
+    /// The largest share; the first one wins a tie.
+    var leading: OrbitCategory {
+        var best = OrbitCategory.production
+        var bestValue = production
+        if visibility > bestValue { best = .visibility; bestValue = visibility }
+        if expansion > bestValue { best = .expansion }
+        return best
     }
 }
 
@@ -136,7 +82,9 @@ struct OrbitStop: Codable, Equatable, Identifiable {
     /// How long you usually stay, if you have a range in mind.
     var minMonths: Double?
     var maxMonths: Double?
-    var mix = FocusMix()
+    var category: OrbitCategory?
+    /// Saved by 0.5.0 before stays had a single category.
+    var mix: FocusMix?
     var isHomeBase = false
     var notes = ""
 
@@ -149,6 +97,12 @@ struct OrbitStop: Codable, Equatable, Identifiable {
     var withinStopID: UUID?
 
     var isResidency: Bool { kind == .residency }
+
+    /// The stay's category. Plans saved before categories use whichever share was largest.
+    var group: OrbitCategory {
+        get { category ?? mix?.leading ?? .production }
+        set { category = newValue; mix = nil }
+    }
     var displayName: String { name.isBlank ? (isResidency ? "Untitled residency" : "Untitled place") : name }
 
     /// Residencies that didn't happen drop out of the year.
@@ -174,16 +128,11 @@ enum OrbitStarter {
         var plan = OrbitPlan()
         plan.year = year
         plan.stops = [
-            OrbitStop(name: "Mexico", months: 7, minMonths: 6, maxMonths: 8,
-                      mix: FocusMix(production: 70, visibility: 10, expansion: 20), isHomeBase: true),
-            OrbitStop(name: "Georgia", months: 1.5, minMonths: 1, maxMonths: 2,
-                      mix: FocusMix(production: 40, visibility: 40, expansion: 20)),
-            OrbitStop(name: "Berlin", months: 1.5, minMonths: 1, maxMonths: 2,
-                      mix: FocusMix(production: 30, visibility: 30, expansion: 40)),
-            OrbitStop(name: "New York", months: 0.5, minMonths: 0, maxMonths: 1,
-                      mix: FocusMix(production: 10, visibility: 50, expansion: 40)),
-            OrbitStop(name: "London", months: 0.5, minMonths: 0, maxMonths: 1,
-                      mix: FocusMix(production: 10, visibility: 50, expansion: 40)),
+            OrbitStop(name: "Mexico", months: 7, minMonths: 6, maxMonths: 8, category: .production, isHomeBase: true),
+            OrbitStop(name: "Georgia", months: 1.5, minMonths: 1, maxMonths: 2, category: .visibility),
+            OrbitStop(name: "Berlin", months: 1.5, minMonths: 1, maxMonths: 2, category: .expansion),
+            OrbitStop(name: "New York", months: 0.5, minMonths: 0, maxMonths: 1, category: .visibility),
+            OrbitStop(name: "London", months: 0.5, minMonths: 0, maxMonths: 1, category: .expansion),
         ]
         return plan
     }
@@ -243,35 +192,38 @@ enum OrbitMath {
         topLevel(plan).filter(\.isTentative).reduce(0) { $0 + $1.months }
     }
 
-    /// The year's split between production, visibility and expansion, weighted by time.
-    /// A residency inside a stay takes its weeks out of that stay and counts with its own focus.
-    static func yearMix(_ plan: OrbitPlan) -> [Focus: Double] {
-        var totals: [Focus: Double] = [:]
-        var weightSum = 0.0
-        func add(_ mix: FocusMix, weight: Double) {
-            guard weight > 0 else { return }
-            weightSum += weight
-            for focus in Focus.allCases {
-                totals[focus, default: 0] += Double(mix[focus]) / 100 * weight
-            }
-        }
+    /// Months in each category. A residency during a stay takes its weeks out of that stay and counts in its own category.
+    static func categoryMonths(_ plan: OrbitPlan) -> [OrbitCategory: Double] {
+        var totals: [OrbitCategory: Double] = [:]
         for stop in topLevel(plan) {
             let inside = nested(in: stop, plan).filter(\.counts)
-            let insideMonths = min(stop.months, inside.reduce(0) { $0 + max(0, $1.months) })
-            add(stop.mix, weight: max(0, stop.months) - insideMonths)
-            let scale = insideMonths > 0 ? insideMonths / inside.reduce(0) { $0 + max(0, $1.months) } : 0
+            let insideTotal = inside.reduce(0) { $0 + max(0, $1.months) }
+            let insideMonths = min(max(0, stop.months), insideTotal)
+            totals[stop.group, default: 0] += max(0, stop.months) - insideMonths
+            let scale = insideTotal > 0 ? insideMonths / insideTotal : 0
             for residency in inside {
-                add(residency.mix, weight: max(0, residency.months) * scale)
+                totals[residency.group, default: 0] += max(0, residency.months) * scale
             }
         }
-        guard weightSum > 0 else { return [:] }
-        return totals.mapValues { $0 / weightSum }
+        return totals
     }
 
-    /// Months spent on each focus across the year.
-    static func focusMonths(_ plan: OrbitPlan) -> [Focus: Double] {
-        let planned = min(plannedMonths(plan), yearMonths * 2)
-        return yearMix(plan).mapValues { $0 * planned }
+    /// Each category's share of the planned time.
+    static func categoryShares(_ plan: OrbitPlan) -> [OrbitCategory: Double] {
+        let months = categoryMonths(plan)
+        let total = months.values.reduce(0, +)
+        guard total > 0 else { return [:] }
+        return months.mapValues { $0 / total }
+    }
+
+    /// The stays in a category, in travel order, including residencies during other stays.
+    static func stops(in category: OrbitCategory, _ plan: OrbitPlan) -> [OrbitStop] {
+        var result: [OrbitStop] = []
+        for stop in topLevel(plan) {
+            if stop.group == category && stop.months > 0 { result.append(stop) }
+            result += nested(in: stop, plan).filter { $0.counts && $0.group == category && $0.months > 0 }
+        }
+        return result
     }
 
     // MARK: Dates
@@ -447,28 +399,28 @@ enum OrbitMath {
             lines.append(open > 0 ? "\(monthsText(open)) still open." : "\(monthsText(-open)) more than a year planned.")
             lines.append("")
         }
-        let mix = yearMix(plan)
-        if !mix.isEmpty {
+        let months = categoryMonths(plan)
+        let shares = categoryShares(plan)
+        if !shares.isEmpty {
             lines.append("## The year")
-            for focus in Focus.allCases {
-                lines.append("- \(focus.label): \(percentText(mix[focus] ?? 0))")
+            for category in OrbitCategory.allCases {
+                lines.append("- \(category.label): \(monthsText(months[category] ?? 0)) (\(percentText(shares[category] ?? 0)))")
             }
             lines.append("")
         }
         lines.append("## Where")
         for segment in segments(plan) {
             let stop = segment.stop
-            var line = "- **\(stop.displayName)**, \(spanText(plan, segment)) (\(monthsText(stop.months)))"
+            var line = "- **\(stop.displayName)** (\(stop.group.label.lowercased())), \(spanText(plan, segment)), \(monthsText(stop.months))"
             if stop.isHomeBase { line += ", home base" }
             if stop.isResidency {
                 let details = [stop.host, stop.location, stop.status.label].filter { !$0.isBlank }
                 if !details.isEmpty { line += " — residency: " + details.joined(separator: ", ") }
             }
             lines.append(line)
-            lines.append("  - Production \(stop.mix.production)%, visibility \(stop.mix.visibility)%, expansion \(stop.mix.expansion)%")
             for residency in nested(in: stop, plan) where residency.counts {
                 let details = [residency.host, residency.status.label].filter { !$0.isBlank }.joined(separator: ", ")
-                lines.append("  - During this stay: \(residency.displayName), \(weeksText(residency.weeks))\(details.isEmpty ? "" : " (\(details))")")
+                lines.append("  - During this stay: \(residency.displayName) (\(residency.group.label.lowercased())), \(weeksText(residency.weeks))\(details.isEmpty ? "" : ", \(details)")")
             }
             if !stop.notes.isBlank { lines.append("  - \(stop.notes)") }
         }

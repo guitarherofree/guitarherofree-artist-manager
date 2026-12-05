@@ -27,6 +27,23 @@ enum Theme {
     // MARK: Type
 
     /// Serif display type for titles and figures only. Everything else is the system font.
+    /// Orbit's category colors. Checked for color-blind separation and contrast on both surfaces.
+    static func category(_ category: OrbitCategory) -> Color {
+        switch category {
+        case .production: return Color(light: 0x3D6FB6, dark: 0x5F8FD8)
+        case .visibility: return Color(light: 0xC9622B, dark: 0xD9733A)
+        case .expansion: return Color(light: 0x13917C, dark: 0x1FA58C)
+        }
+    }
+
+    /// Text set inside a category fill: white or near-black, whichever reads better on that fill.
+    static func categoryInk(_ category: OrbitCategory) -> Color {
+        switch category {
+        case .production: return Color(light: 0xFFFFFF, dark: 0x1A1A1A)
+        case .visibility, .expansion: return Color(light: 0x1A1A1A, dark: 0x1A1A1A)
+        }
+    }
+
     static func display(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .serif)
     }
