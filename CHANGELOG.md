@@ -2,6 +2,13 @@
 
 To publish a release, add a `## x.y.z` section at the top with notes and push to main.
 
+## 0.5.1
+- **Orbit: production, visibility and expansion are now categories.** Each place or residency belongs to one of them, chosen with a Production / Visibility / Expansion switch on its row, in place of the three percentage sliders.
+- The year line is colored by category, with a legend, so you can see how the year moves between production, visibility and expansion. **How the year splits** shows each category's months and share of the year, and which stays are in it.
+- **Type the months.** Each place has a months box next to its slider. Type any amount up to 12 (say 1.25) or use the arrows for half-month steps. Residencies have a weeks box the same way.
+- Totals round to the nearest quarter month, so a 4-week residency reads as 1 month.
+- Stays you saved in 0.5.0 go into the category that had the biggest share. Change any of them with one click.
+
 ## 0.5.0
 - **Orbit**, a new page under You, for planning where you spend the year. Lay out your places in travel order and see the year as one line, January to December, with where you'll be and when.
 - Slide each place's months in half-month steps. Give a place the range you usually stay (say 6–8 months) and Manager tells you when you're outside it. **Fit to the Year** adjusts your places to add up to 12 months, keeps them inside their ranges, and puts any extra time on your home base.

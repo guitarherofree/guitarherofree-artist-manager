@@ -352,26 +352,20 @@ enum OrbitMath {
 
     // MARK: Text
 
-    /// "7 months", "1½ months", "½ month", "2 weeks".
+    /// "7 months", "1½ months", "2¾ months", "½ month", "2 weeks". Rounded to the nearest quarter month,
+    /// so a 4-week residency reads as "1 month" rather than "0.92 months".
     static func monthsText(_ months: Double) -> String {
         let value = max(0, months)
         if value > 0 && value < 0.5 - 0.001 {
             let weeks = max(1, Int((value * 52 / 12).rounded()))
             return weeks == 1 ? "1 week" : "\(weeks) weeks"
         }
-        if abs(value * 2 - (value * 2).rounded()) > 0.01 {
-            // A typed amount like 1.25: show it as entered, up to two decimals.
-            var number = String(format: "%.2f", value)
-            while number.hasSuffix("0") { number.removeLast() }
-            if number.hasSuffix(".") { number.removeLast() }
-            return "\(number) months"
-        }
-        let halves = Int((value * 2).rounded())
-        let whole = halves / 2
-        let half = halves % 2 == 1
-        if whole == 0 { return half ? "½ month" : "0 months" }
-        let number = half ? "\(whole)½" : "\(whole)"
-        return whole == 1 && !half ? "1 month" : "\(number) months"
+        let quarters = Int((value * 4).rounded())
+        let whole = quarters / 4
+        let fraction = ["", "¼", "½", "¾"][quarters % 4]
+        if whole == 0 { return fraction.isEmpty ? "0 months" : "\(fraction) month" }
+        if fraction.isEmpty && whole == 1 { return "1 month" }
+        return "\(whole)\(fraction) months"
     }
 
     static func weeksText(_ weeks: Int) -> String { weeks == 1 ? "1 week" : "\(weeks) weeks" }
