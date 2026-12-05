@@ -243,9 +243,6 @@ struct OrbitView: View {
                     detailLine(stop, segment: segment)
                 }
                 Spacer(minLength: 8)
-                Text(stop.isResidency ? OrbitMath.weeksText(stop.weeks) : OrbitMath.monthsText(stop.months))
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
                 rowMenu(stop, position: position, count: count)
             }
 
@@ -253,25 +250,25 @@ struct OrbitView: View {
                 HStack {
                     CategoryPicker(selection: stopBinding.group)
                     Spacer(minLength: 8)
-                    Stepper(value: stopBinding.weeks, in: 1...52) {
-                        Text("Length").foregroundStyle(.secondary)
-                    }
-                    .fixedSize()
+                    WeeksField(weeks: stopBinding.weeks, name: stop.displayName)
                 }
             } else {
                 CategoryPicker(selection: stopBinding.group)
-                Slider(value: Binding(
-                    get: { stop.months },
-                    set: { stopBinding.wrappedValue.months = ($0 * 2).rounded() / 2 }
-                ), in: 0...12) {
-                    Text("Months in \(stop.displayName)")
-                } minimumValueLabel: {
-                    Text("0").font(Theme.caption).foregroundStyle(.tertiary)
-                } maximumValueLabel: {
-                    Text("12").font(Theme.caption).foregroundStyle(.tertiary)
+                HStack(spacing: 12) {
+                    MonthsField(months: stopBinding.months, name: stop.displayName)
+                    Slider(value: Binding(
+                        get: { min(12, stop.months) },
+                        set: { stopBinding.wrappedValue.months = ($0 * 2).rounded() / 2 }
+                    ), in: 0...12) {
+                        Text("Months in \(stop.displayName)")
+                    } minimumValueLabel: {
+                        Text("0").font(Theme.caption).foregroundStyle(.tertiary)
+                    } maximumValueLabel: {
+                        Text("12").font(Theme.caption).foregroundStyle(.tertiary)
+                    }
+                    .labelsHidden()
+                    .accessibilityValue(OrbitMath.monthsText(stop.months))
                 }
-                .labelsHidden()
-                .accessibilityValue(OrbitMath.monthsText(stop.months))
             }
         }
     }
@@ -527,6 +524,59 @@ private struct YearLine: View {
     private func accessibilitySummary(_ segments: [OrbitSegment]) -> String {
         let parts = segments.map { "\($0.stop.displayName), \($0.stop.group.label), \(OrbitMath.spanText(plan, $0))" }
         return "Year line: " + parts.joined(separator: "; ")
+    }
+}
+
+// MARK: - Amount fields
+
+/// Months you can type (any amount up to 12, like 1.25) or nudge by half a month.
+private struct MonthsField: View {
+    @Binding var months: Double
+    var name: String
+
+    var body: some View {
+        let clamped = Binding<Double>(
+            get: { months },
+            set: { months = min(12, max(0, $0)) })
+        HStack(spacing: 5) {
+            TextField("Months", value: clamped, format: .number.precision(.fractionLength(0...2)))
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .frame(width: 48)
+                .accessibilityLabel("Months in \(name)")
+            Stepper("Months in \(name)", value: clamped, in: 0...12, step: 0.5)
+                .labelsHidden()
+            Text(abs(months - 1) < 0.001 ? "month" : "months")
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize()
+        .help("Type the months, or use the arrows for half-month steps")
+    }
+}
+
+/// A residency's length in weeks: typed or nudged by a week.
+private struct WeeksField: View {
+    @Binding var weeks: Int
+    var name: String
+
+    var body: some View {
+        let clamped = Binding<Int>(
+            get: { weeks },
+            set: { weeks = min(52, max(1, $0)) })
+        HStack(spacing: 5) {
+            TextField("Weeks", value: clamped, format: .number)
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .frame(width: 40)
+                .accessibilityLabel("Weeks at \(name)")
+            Stepper("Weeks at \(name)", value: clamped, in: 1...52)
+                .labelsHidden()
+            Text(weeks == 1 ? "week" : "weeks")
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize()
     }
 }
 

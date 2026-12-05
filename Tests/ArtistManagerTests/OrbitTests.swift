@@ -148,6 +148,10 @@ final class OrbitTests: XCTestCase {
         XCTAssertEqual(OrbitMath.monthsText(1.5), "1½ months")
         XCTAssertEqual(OrbitMath.monthsText(0.5), "½ month")
         XCTAssertEqual(OrbitMath.monthsText(0.25), "1 week")
+        // Typed amounts that aren't half months show as entered.
+        XCTAssertEqual(OrbitMath.monthsText(1.25), "1.25 months")
+        XCTAssertEqual(OrbitMath.monthsText(2.75), "2.75 months")
+        XCTAssertEqual(OrbitMath.monthsText(6.4), "6.4 months")
         XCTAssertEqual(OrbitMath.weeksText(4), "4 weeks")
         var residency = OrbitStop(kind: .residency)
         residency.weeks = 6

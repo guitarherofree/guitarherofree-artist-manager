@@ -359,6 +359,13 @@ enum OrbitMath {
             let weeks = max(1, Int((value * 52 / 12).rounded()))
             return weeks == 1 ? "1 week" : "\(weeks) weeks"
         }
+        if abs(value * 2 - (value * 2).rounded()) > 0.01 {
+            // A typed amount like 1.25: show it as entered, up to two decimals.
+            var number = String(format: "%.2f", value)
+            while number.hasSuffix("0") { number.removeLast() }
+            if number.hasSuffix(".") { number.removeLast() }
+            return "\(number) months"
+        }
         let halves = Int((value * 2).rounded())
         let whole = halves / 2
         let half = halves % 2 == 1

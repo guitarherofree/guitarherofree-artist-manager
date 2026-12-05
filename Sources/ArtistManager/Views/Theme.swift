@@ -26,7 +26,6 @@ enum Theme {
 
     // MARK: Type
 
-    /// Serif display type for titles and figures only. Everything else is the system font.
     /// Orbit's category colors. Checked for color-blind separation and contrast on both surfaces.
     static func category(_ category: OrbitCategory) -> Color {
         switch category {
@@ -44,6 +43,7 @@ enum Theme {
         }
     }
 
+    /// Serif display type for titles and figures only. Everything else is the system font.
     static func display(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .serif)
     }
