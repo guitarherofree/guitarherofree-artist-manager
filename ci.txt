@@ -1,9 +1,9 @@
 workflow: ci
 status: success
 commit: bd451518d896085b2a8d00b37747832d534afae5
-ref: main
-run: https://github.com/guitarherofree/guitarherofree-artist-manager/actions/runs/47536483653
-date: 2026-12-05T15:32:27Z
+ref: design/orbit
+run: https://github.com/guitarherofree/guitarherofree-artist-manager/actions/runs/47536485903
+date: 2026-12-05T15:32:51Z
 
 ===== logs/app-build.log: problems =====
 
@@ -13,7 +13,7 @@ date: 2026-12-05T15:32:27Z
 [0/1] Planning build
 Building for debugging...
 [0/3] Write swift-version--79AA4F9932D1E87A.txt
-Build of product 'ArtistManager' complete! (0.78s)
+Build of product 'ArtistManager' complete! (1.00s)
 
 ==> Assembling the app bundle
 
@@ -26,81 +26,81 @@ Build of product 'ArtistManager' complete! (0.78s)
 /Users/runner/work/guitarherofree-artist-manager/guitarherofree-artist-manager/build/Manager.app
 
 ===== logs/tests.log: problems =====
-120:	 Executed 12 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
-127:	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
-136:	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
-169:	 Executed 15 tests, with 0 failures (0 unexpected) in 0.036 (0.036) seconds
-211:	 Executed 17 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
-236:	 Executed 11 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
-255:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
-288:	 Executed 15 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
-315:	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
-344:	 Executed 13 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
-378:	 Executed 13 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
-404:	 Executed 9 tests, with 0 failures (0 unexpected) in 0.047 (0.048) seconds
-406:	 Executed 133 tests, with 0 failures (0 unexpected) in 75.894 (75.900) seconds
-408:	 Executed 133 tests, with 0 failures (0 unexpected) in 75.894 (75.902) seconds
-446:	 Executed 7 tests, with 0 failures (0 unexpected) in 0.131 (0.131) seconds
-448:	 Executed 7 tests, with 0 failures (0 unexpected) in 0.131 (0.131) seconds
-450:	 Executed 7 tests, with 0 failures (0 unexpected) in 0.131 (0.134) seconds
+119:	 Executed 12 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+126:	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+135:	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+168:	 Executed 15 tests, with 0 failures (0 unexpected) in 0.028 (0.029) seconds
+210:	 Executed 17 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+235:	 Executed 11 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+254:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+287:	 Executed 15 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+314:	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+343:	 Executed 13 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+377:	 Executed 13 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+403:	 Executed 9 tests, with 0 failures (0 unexpected) in 0.036 (0.036) seconds
+405:	 Executed 133 tests, with 0 failures (0 unexpected) in 67.799 (67.805) seconds
+407:	 Executed 133 tests, with 0 failures (0 unexpected) in 67.799 (67.807) seconds
+446:	 Executed 7 tests, with 0 failures (0 unexpected) in 0.171 (0.172) seconds
+448:	 Executed 7 tests, with 0 failures (0 unexpected) in 0.171 (0.172) seconds
+450:	 Executed 7 tests, with 0 failures (0 unexpected) in 0.171 (0.176) seconds
 
 ===== logs/tests.log: last 60 lines =====
-Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testOlderFilesWithMissingFieldsStillLoad]' started.
 Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testOlderFilesWithMissingFieldsStillLoad]' passed (0.004 seconds).
 Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testPersistenceRoundTripAndRecoveryFromBackup]' started.
-Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testPersistenceRoundTripAndRecoveryFromBackup]' passed (0.012 seconds).
+Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testPersistenceRoundTripAndRecoveryFromBackup]' passed (0.008 seconds).
 Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testRevertRestoresEveryRecord]' started.
 Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testRevertRestoresEveryRecord]' passed (0.001 seconds).
 Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testUndoWorksForRecordsSavedBeforeAFieldExisted]' started.
-Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testUndoWorksForRecordsSavedBeforeAFieldExisted]' passed (0.001 seconds).
-Test Suite 'UndoAndPersistenceTests' passed at 2026-12-05 15:32:02.730.
-	 Executed 9 tests, with 0 failures (0 unexpected) in 0.047 (0.048) seconds
-Test Suite 'ArtistManagerPackageTests.xctest' passed at 2026-12-05 15:32:02.730.
-	 Executed 133 tests, with 0 failures (0 unexpected) in 75.894 (75.900) seconds
-Test Suite 'All tests' passed at 2026-12-05 15:32:02.731.
-	 Executed 133 tests, with 0 failures (0 unexpected) in 75.894 (75.902) seconds
+Test Case '-[ArtistManagerTests.UndoAndPersistenceTests testUndoWorksForRecordsSavedBeforeAFieldExisted]' passed (0.000 seconds).
+Test Suite 'UndoAndPersistenceTests' passed at 2026-12-05 15:32:19.545.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.036 (0.036) seconds
+Test Suite 'ArtistManagerPackageTests.xctest' passed at 2026-12-05 15:32:19.545.
+	 Executed 133 tests, with 0 failures (0 unexpected) in 67.799 (67.805) seconds
+Test Suite 'All tests' passed at 2026-12-05 15:32:19.545.
+	 Executed 133 tests, with 0 failures (0 unexpected) in 67.799 (67.807) seconds
 ◇ Test run started.
 ↳ Testing Library Version: 124.4
 ↳ Target Platform: arm64e-apple-macos14.0
 ✔ Test run with 0 tests passed after 0.001 seconds.
 Building for debugging...
-[0/7] /Users/runner/work/guitarherofree-artist-manager/guitarherofree-artist-manager/Packages/GitHubReleaseUpdater/.build/arm64-apple-macosx/debug/GitHubReleaseUpdaterPackageTests.derived/runner.swift
-[1/7] Write sources
+[0/7] Write sources
+[2/7] /Users/runner/work/guitarherofree-artist-manager/guitarherofree-artist-manager/Packages/GitHubReleaseUpdater/.build/arm64-apple-macosx/debug/GitHubReleaseUpdaterPackageTests.derived/runner.swift
+[3/7] Write sources
 [4/7] Write swift-version--79AA4F9932D1E87A.txt
-[6/10] Compiling GitHubReleaseUpdater TokenStore.swift
-[7/10] Emitting module GitHubReleaseUpdater
-[8/10] Compiling GitHubReleaseUpdater Release.swift
+[6/10] Emitting module GitHubReleaseUpdater
+[7/11] Compiling GitHubReleaseUpdater TokenStore.swift
+[8/11] Compiling GitHubReleaseUpdater Release.swift
 [9/11] Compiling GitHubReleaseUpdater Updater.swift
 [10/13] Compiling GitHubReleaseUpdaterTests UpdaterTests.swift
 [11/13] Emitting module GitHubReleaseUpdaterTests
-[12/15] Compiling GitHubReleaseUpdaterPackageTests runner.swift
-[13/15] Emitting module GitHubReleaseUpdaterPackageTests
+[12/15] Emitting module GitHubReleaseUpdaterPackageTests
+[13/15] Compiling GitHubReleaseUpdaterPackageTests runner.swift
 [13/15] Write Objects.LinkFileList
 [14/15] Linking GitHubReleaseUpdaterPackageTests
-Build complete! (19.00s)
-Test Suite 'All tests' started at 2026-12-05 15:32:23.273.
-Test Suite 'GitHubReleaseUpdaterPackageTests.xctest' started at 2026-12-05 15:32:23.276.
-Test Suite 'UpdaterTests' started at 2026-12-05 15:32:23.276.
+Build complete! (24.54s)
+Test Suite 'All tests' started at 2026-12-05 15:32:45.920.
+Test Suite 'GitHubReleaseUpdaterPackageTests.xctest' started at 2026-12-05 15:32:45.923.
+Test Suite 'UpdaterTests' started at 2026-12-05 15:32:45.923.
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testAssetName]' started.
-Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testAssetName]' passed (0.001 seconds).
+Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testAssetName]' passed (0.003 seconds).
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testDecodesReleaseAndPicksAsset]' started.
-Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testDecodesReleaseAndPicksAsset]' passed (0.001 seconds).
+Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testDecodesReleaseAndPicksAsset]' passed (0.005 seconds).
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testFallsBackToAnyMacZip]' started.
-Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testFallsBackToAnyMacZip]' passed (0.000 seconds).
+Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testFallsBackToAnyMacZip]' passed (0.001 seconds).
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testInstallScriptIsValidBash]' started.
-Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testInstallScriptIsValidBash]' passed (0.019 seconds).
+Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testInstallScriptIsValidBash]' passed (0.054 seconds).
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testInstallSwapsAppAndKeepsPrevious]' started.
-Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testInstallSwapsAppAndKeepsPrevious]' passed (0.102 seconds).
+Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testInstallSwapsAppAndKeepsPrevious]' passed (0.100 seconds).
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testSHA256OfFile]' started.
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testSHA256OfFile]' passed (0.008 seconds).
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testVersionComparison]' started.
 Test Case '-[GitHubReleaseUpdaterTests.UpdaterTests testVersionComparison]' passed (0.000 seconds).
-Test Suite 'UpdaterTests' passed at 2026-12-05 15:32:23.407.
-	 Executed 7 tests, with 0 failures (0 unexpected) in 0.131 (0.131) seconds
-Test Suite 'GitHubReleaseUpdaterPackageTests.xctest' passed at 2026-12-05 15:32:23.407.
-	 Executed 7 tests, with 0 failures (0 unexpected) in 0.131 (0.131) seconds
-Test Suite 'All tests' passed at 2026-12-05 15:32:23.407.
-	 Executed 7 tests, with 0 failures (0 unexpected) in 0.131 (0.134) seconds
+Test Suite 'UpdaterTests' passed at 2026-12-05 15:32:46.095.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.171 (0.172) seconds
+Test Suite 'GitHubReleaseUpdaterPackageTests.xctest' passed at 2026-12-05 15:32:46.095.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.171 (0.172) seconds
+Test Suite 'All tests' passed at 2026-12-05 15:32:46.095.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.171 (0.176) seconds
 ◇ Test run started.
 ↳ Testing Library Version: 124.4
 ↳ Target Platform: arm64e-apple-macos14.0
