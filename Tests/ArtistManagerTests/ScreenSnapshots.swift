@@ -24,7 +24,7 @@ final class ScreenSnapshots: XCTestCase {
         model.showOnboarding = false
         let updates = UpdateController()
 
-        let dark: Set<SidebarItem> = [.today, .releases, .coverage, .targets]
+        let dark: Set<SidebarItem> = [.today, .releases, .coverage, .targets, .orbit]
         var layout: [String] = ["page\twindow\tcontent view\tfitting"]
         for item in SidebarItem.allCases {
             model.banner = nil

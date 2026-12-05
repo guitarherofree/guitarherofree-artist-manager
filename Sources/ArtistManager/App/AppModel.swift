@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
-    case today, plan, profile, legacy, releases, press, coverage, targets, email, calendar, tasks, team, contacts, approvals, integrations, roadmap
+    case today, plan, profile, orbit, legacy, releases, press, coverage, targets, email, calendar, tasks, team, contacts, approvals, integrations, roadmap
     var id: String { rawValue }
 
     var title: String {
@@ -11,6 +11,7 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
         case .today: return "Today"
         case .plan: return "Career Plan"
         case .profile: return "Profile & Brand"
+        case .orbit: return "Orbit"
         case .legacy: return "Legacy"
         case .releases: return "Releases"
         case .press: return "Press Kit"
@@ -32,6 +33,7 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
         case .today: return "sun.max"
         case .plan: return "map"
         case .profile: return "person.crop.circle"
+        case .orbit: return "globe.americas"
         case .legacy: return "archivebox"
         case .releases: return "opticaldisc"
         case .press: return "newspaper"

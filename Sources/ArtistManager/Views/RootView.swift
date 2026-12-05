@@ -29,6 +29,7 @@ struct RootView: View {
                 }
                 Section("You") {
                     row(.profile)
+                    row(.orbit)
                     row(.legacy)
                 }
                 Section("Manager") {
@@ -70,6 +71,7 @@ struct RootView: View {
         case .today: TodayView()
         case .plan: PlanView()
         case .profile: ProfileView()
+        case .orbit: OrbitView()
         case .legacy: LegacyView()
         case .releases: ReleasesView()
         case .press: PressView()

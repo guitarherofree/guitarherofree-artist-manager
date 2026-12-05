@@ -146,6 +146,19 @@ enum DemoWorkspace {
         ws.legacy.documents[0].location = "Nair Law, with a copy at home"
         ws.legacy.archive = [ArchiveLocation(what: "Masters", location: "Studio drive “Masters 2026”", backupLocation: "Backblaze")]
 
+        // Orbit: the usual year, a residency during the Mexico stretch and one still waiting to hear back.
+        ws.orbit = OrbitStarter.usual(year: OrbitPlan.suggestedYear(now: now))
+        var pines = OrbitStop(kind: .residency, name: "Hollow Pines Residency", location: "Oaxaca, Mexico",
+                              mix: FocusMix(production: 80, visibility: 0, expansion: 20),
+                              host: "Hollow Pines Arts", status: .accepted)
+        pines.weeks = 4
+        pines.withinStopID = ws.orbit.stops[0].id
+        var tidewater = OrbitStop(kind: .residency, name: "Tidewater Sound", location: "Lisbon, Portugal",
+                                  mix: FocusMix(production: 60, visibility: 10, expansion: 30),
+                                  host: "Tidewater Studios", status: .applied, deadline: today.adding(days: 20))
+        tidewater.weeks = 4
+        ws.orbit.stops += [pines, tidewater]
+
         let output = PlanGenerator.generate(for: ws, now: now)
         PlanGenerator.proposal(merging: output, into: ws.recommendations).apply(to: &ws)
         return ws
