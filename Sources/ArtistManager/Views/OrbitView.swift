@@ -118,7 +118,7 @@ struct OrbitView: View {
                 }
                 Picker("Starts in", selection: $draft.startMonth) {
                     ForEach(1...12, id: \.self) { month in
-                        Text(Calendar(identifier: .gregorian).monthSymbols[month - 1]).tag(month)
+                        Text(Calendar.current.monthSymbols[month - 1]).tag(month)
                     }
                 }
                 .fixedSize()
@@ -253,7 +253,10 @@ struct OrbitView: View {
                 }
                 .fixedSize()
             } else {
-                Slider(value: stopBinding.months, in: 0...12, step: 0.5) {
+                Slider(value: Binding(
+                    get: { stop.months },
+                    set: { stopBinding.wrappedValue.months = ($0 * 2).rounded() / 2 }
+                ), in: 0...12) {
                     Text("Months in \(stop.displayName)")
                 } minimumValueLabel: {
                     Text("0").font(Theme.caption).foregroundStyle(.tertiary)
@@ -269,11 +272,17 @@ struct OrbitView: View {
     }
 
     @ViewBuilder private func detailLine(_ stop: OrbitStop, segment: OrbitSegment?) -> some View {
-        HStack(spacing: 10) {
-            if let segment {
-                Text(OrbitMath.spanText(draft, segment))
-            } else if let host = draft.stops.first(where: { $0.id == stop.withinStopID }) {
-                Text("During your time in \(host.displayName)")
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 10) {
+                if let segment {
+                    Text(OrbitMath.spanText(draft, segment))
+                } else if let host = draft.stops.first(where: { $0.id == stop.withinStopID }) {
+                    Text("During your time in \(host.displayName)")
+                }
+                if !stop.isResidency, let range = OrbitMath.rangeText(stop) {
+                    Text(stop.isOutsideRange ? "\(range) (this is outside it)" : range)
+                        .foregroundStyle(stop.isOutsideRange ? Theme.brass : .secondary)
+                }
             }
             if stop.isResidency {
                 let place = [stop.host, stop.location].filter { !$0.isBlank }.joined(separator: ", ")
@@ -282,14 +291,10 @@ struct OrbitView: View {
                     Text("Apply by \(deadline.formatted(.dateTime.month(.abbreviated).day()))")
                         .foregroundStyle(deadline < Date() ? Theme.oxblood : Theme.brass)
                 }
-            } else if let range = OrbitMath.rangeText(stop) {
-                Text(stop.isOutsideRange ? "\(range) (this is outside it)" : range)
-                    .foregroundStyle(stop.isOutsideRange ? Theme.brass : .secondary)
             }
         }
         .font(Theme.caption)
         .foregroundStyle(.secondary)
-        .lineLimit(1)
     }
 
     private func residencyTone(_ status: ResidencyStatus) -> StatusBadge.Tone {
@@ -503,7 +508,7 @@ private struct YearLine: View {
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(.white)
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 4)
         }
         .frame(width: width, height: barHeight)
         .offset(x: CGFloat(segment.start) * scale)
@@ -543,8 +548,8 @@ private struct FocusSliders: View {
                     .help(focus.explanation)
                     Slider(value: Binding(
                         get: { Double(mix[focus]) },
-                        set: { mix = mix.setting(focus, to: Int($0.rounded())) }
-                    ), in: 0...100, step: 5)
+                        set: { mix = mix.setting(focus, to: Int(($0 / 5).rounded()) * 5) }
+                    ), in: 0...100)
                     .labelsHidden()
                     .controlSize(.small)
                     .accessibilityLabel(focus.label)
@@ -584,6 +589,7 @@ private struct FocusMeter: View {
             Text("About \(OrbitMath.monthsText(months)). \(focus.explanation)")
                 .font(Theme.caption)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

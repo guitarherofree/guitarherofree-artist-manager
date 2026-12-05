@@ -140,7 +140,7 @@ struct PageHeader<Trailing: View>: View {
             }
             .layoutPriority(1)
             Spacer(minLength: 0)
-            trailing()
+            trailing().fixedSize()
         }
         .padding(.bottom, 10)
     }
